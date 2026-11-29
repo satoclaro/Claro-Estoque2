@@ -19,17 +19,43 @@ document.querySelector('#dateLabel').textContent = dateFormatter.format(new Date
 function readRecords() { try { const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(data) ? data : []; } catch { return []; } }
 function saveRecords() { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
 function escapeHTML(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]); }
+function formatDeliveryTime(timestamp) {
+  if (!timestamp) return '';
+  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(timestamp));
+}
 function renderRecords() {
   const today = records.filter(item => item.day === todayKey()).sort((a, b) => Number(b.created || 0) - Number(a.created || 0));
   document.querySelector('#recordCount').textContent = today.length;
   document.querySelector('#todayCount').textContent = today.length + (today.length === 1 ? ' item' : ' itens');
   emptyState.hidden = today.length > 0;
-  recordsList.innerHTML = today.map(item => '<article class="record-card"><strong class="record-contract">Contrato ' + escapeHTML(item.contract) + '</strong><span class="record-equipment">' + escapeHTML(item.equipment) + '</span><span class="record-barcode">' + escapeHTML(item.barcode) + '</span><div class="record-meta"><span class="badge ' + (item.movement === 'Reversa' ? 'reversa' : '') + '">' + escapeHTML(item.movement) + '</span><time class="record-time">' + escapeHTML(item.time) + '</time></div><button class="record-load" data-load="' + escapeHTML(item.id) + '" type="button">Carregar informações</button></article>').join('');
+  recordsList.innerHTML = today.map(item => {
+    const deliveryButton = item.movement === 'Reversa' ? '<button class="delivery-button ' + (item.deliveryAt ? 'is-done' : '') + '" data-delivery="' + escapeHTML(item.id) + '" type="button" ' + (item.deliveryAt ? 'disabled' : '') + '>' + (item.deliveryAt ? 'Entrega · ' + escapeHTML(formatDeliveryTime(item.deliveryAt)) : 'Entrega') + '</button>' : '';
+    return '<article class="record-card"><strong class="record-contract">Contrato ' + escapeHTML(item.contract) + '</strong><span class="record-equipment">' + escapeHTML(item.equipment) + '</span><span class="record-barcode">' + escapeHTML(item.barcode) + '</span><div class="record-meta"><span class="badge ' + (item.movement === 'Reversa' ? 'reversa' : '') + '">' + escapeHTML(item.movement) + '</span><time class="record-time">' + escapeHTML(item.time) + '</time></div><div class="record-actions"><button class="record-load" data-load="' + escapeHTML(item.id) + '" type="button">Carregar informações</button>' + deliveryButton + '<button class="record-delete" data-delete="' + escapeHTML(item.id) + '" type="button">Excluir</button></div></article>';
+  }).join('');
 }
 function showToast(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600); }
 function resetEditor() { editingId = null; form.reset(); document.querySelector('#formTitle').textContent = 'Novo registro'; document.querySelector('#saveButton').firstElementChild.textContent = 'Adicionar registro'; document.querySelector('#cancelEdit').hidden = true; }
 function loadRecord(record) { editingId = record.id; contractInput.value = record.contract || ''; movementInput.value = record.movement || ''; equipmentInput.value = record.equipment || ''; barcodeInput.value = record.barcode || ''; document.querySelector('#formTitle').textContent = 'Editar registro'; document.querySelector('#saveButton').firstElementChild.textContent = 'Salvar alterações'; document.querySelector('#cancelEdit').hidden = false; document.querySelector('.workspace').scrollIntoView({ behavior: 'smooth', block: 'start' }); contractInput.focus({ preventScroll: true }); showToast('Registro carregado para edição'); }
-recordsList.addEventListener('click', event => { const button = event.target.closest('[data-load]'); if (!button) return; const record = records.find(item => String(item.id) === button.dataset.load); if (record) loadRecord(record); });
+recordsList.addEventListener('click', event => {
+  const loadButton = event.target.closest('[data-load]');
+  const deliveryButton = event.target.closest('[data-delivery]');
+  const deleteButton = event.target.closest('[data-delete]');
+  if (loadButton) { const record = records.find(item => String(item.id) === loadButton.dataset.load); if (record) loadRecord(record); return; }
+  if (deliveryButton) {
+    const record = records.find(item => String(item.id) === deliveryButton.dataset.delivery);
+    if (!record || record.deliveryAt) return;
+    const deliveredAt = Date.now();
+    records = records.map(item => item.id === record.id ? { ...item, deliveryAt: deliveredAt } : item);
+    saveRecords(); renderRecords(); showToast('Entrega registrada em ' + formatDeliveryTime(deliveredAt)); return;
+  }
+  if (deleteButton) {
+    const id = deleteButton.dataset.delete;
+    if (!window.confirm('Excluir este registro?')) return;
+    records = records.filter(item => String(item.id) !== id);
+    if (String(editingId) === id) resetEditor();
+    saveRecords(); renderRecords(); showToast('Registro excluído');
+  }
+});
 document.querySelector('#cancelEdit').addEventListener('click', () => { resetEditor(); showToast('Edição cancelada'); });
 document.querySelector('#pasteContract').addEventListener('click', async () => { try { const text = await navigator.clipboard.readText(); if (!text.trim()) { showToast('A área de transferência está vazia'); return; } contractInput.value = text.trim(); contractInput.focus(); showToast('Número do contrato colado'); } catch { contractInput.focus(); showToast('Permita o acesso à área de transferência'); } });
 function recognizeEquipment(rawValue) {
@@ -53,7 +79,8 @@ form.addEventListener('submit', event => {
   event.preventDefault(); if (!form.reportValidity()) return;
   const wasEditing = Boolean(editingId);
   const now = new Date();
-  const updated = { id: editingId || ((globalThis.crypto && globalThis.crypto.randomUUID) ? globalThis.crypto.randomUUID() : String(Date.now())), day: editingId ? (records.find(item => item.id === editingId)?.day || todayKey()) : todayKey(), contract: contractInput.value.trim(), movement: movementInput.value, equipment: equipmentInput.value, barcode: barcodeInput.value.trim(), created: now.getTime(), time: new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(now) };
+  const original = editingId ? records.find(item => item.id === editingId) : null;
+  const updated = { id: editingId || ((globalThis.crypto && globalThis.crypto.randomUUID) ? globalThis.crypto.randomUUID() : String(Date.now())), day: original?.day || todayKey(), contract: contractInput.value.trim(), movement: movementInput.value, equipment: equipmentInput.value, barcode: barcodeInput.value.trim(), created: now.getTime(), time: new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(now), deliveryAt: original?.deliveryAt || null };
   if (editingId) records = records.map(item => item.id === editingId ? updated : item); else records.push(updated);
   saveRecords(); renderRecords(); resetEditor(); contractInput.focus(); showToast(wasEditing ? 'Registro atualizado' : 'Equipamento registrado');
 });
@@ -86,7 +113,7 @@ importInput.addEventListener('change', async () => {
       const duplicate = records.some(old => old.day === day && String(old.contract) === contract && String(old.barcode) === barcode && old.equipment === equipment && old.movement === movement);
       if (duplicate) continue;
       const createdValue = Number(fieldValue(item, ['created', 'timestamp']) || Date.now());
-      records.push({ id: String(fieldValue(item, ['id']) || (globalThis.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now() + added))), day: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : todayKey(), contract, movement, equipment, barcode, created: Number.isFinite(createdValue) ? createdValue : Date.now(), time: String(fieldValue(item, ['time', 'hora']) || new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date())) }); added++;
+      records.push({ id: String(fieldValue(item, ['id']) || (globalThis.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now() + added))), day: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : todayKey(), contract, movement, equipment, barcode, created: Number.isFinite(createdValue) ? createdValue : Date.now(), time: String(fieldValue(item, ['time', 'hora']) || new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date())), deliveryAt: Number(fieldValue(item, ['deliveryat', 'delivery_at', 'data de entrega'])) || null }); added++;
     }
     saveRecords(); renderRecords(); showToast(added ? added + ' registro(s) importado(s)' : 'Nenhum registro novo válido encontrado');
   } catch (error) { showToast(error.message || 'Não foi possível importar o arquivo'); }
@@ -94,12 +121,12 @@ importInput.addEventListener('change', async () => {
 });
 function downloadFile(filename, contents, type) { const blob = new Blob([contents], { type }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = filename; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 function csvCell(value) { return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"'; }
-function exportCSV() { const headers = ['id', 'day', 'time', 'contract', 'movement', 'equipment', 'barcode', 'created']; const lines = [headers.map(csvCell).join(',')]; records.forEach(item => lines.push(headers.map(key => csvCell(item[key])).join(','))); downloadFile('controle-equipamentos.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8'); }
+function exportCSV() { const headers = ['id', 'day', 'time', 'contract', 'movement', 'equipment', 'barcode', 'created', 'deliveryAt']; const lines = [headers.map(csvCell).join(',')]; records.forEach(item => lines.push(headers.map(key => csvCell(item[key])).join(','))); downloadFile('controle-equipamentos.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8'); }
 function exportJSON() { downloadFile('controle-equipamentos.json', JSON.stringify({ exportedAt: new Date().toISOString(), records }, null, 2), 'application/json'); }
 function exportPDF() {
   const ordered = [...records].sort((a, b) => String(b.day).localeCompare(String(a.day)) || Number(b.created || 0) - Number(a.created || 0));
-  const rows = ordered.map(item => '<tr><td>' + escapeHTML(item.day) + ' ' + escapeHTML(item.time) + '</td><td>' + escapeHTML(item.contract) + '</td><td>' + escapeHTML(item.movement) + '</td><td>' + escapeHTML(item.equipment) + '</td><td>' + escapeHTML(item.barcode) + '</td></tr>').join('');
-  document.querySelector('#printArea').innerHTML = '<h1>Controle de equipamentos</h1><div class="print-date">Exportado em ' + escapeHTML(new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date())) + ' · ' + ordered.length + ' registro(s)</div><table><thead><tr><th>Data / hora</th><th>Contrato</th><th>Movimentação</th><th>Equipamento</th><th>Código de barras</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">Nenhum registro</td></tr>') + '</tbody></table>';
+  const rows = ordered.map(item => '<tr><td>' + escapeHTML(item.day) + ' ' + escapeHTML(item.time) + '</td><td>' + escapeHTML(item.contract) + '</td><td>' + escapeHTML(item.movement) + '</td><td>' + escapeHTML(item.equipment) + '</td><td>' + escapeHTML(item.barcode) + '</td><td>' + escapeHTML(item.deliveryAt ? formatDeliveryTime(item.deliveryAt) : '—') + '</td></tr>').join('');
+  document.querySelector('#printArea').innerHTML = '<h1>Controle de equipamentos</h1><div class="print-date">Exportado em ' + escapeHTML(new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date())) + ' · ' + ordered.length + ' registro(s)</div><table><thead><tr><th>Data / hora</th><th>Contrato</th><th>Movimentação</th><th>Equipamento</th><th>Código de barras</th><th>Entrega</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6">Nenhum registro</td></tr>') + '</tbody></table>';
   window.print();
 }
 document.querySelectorAll('.export-button').forEach(button => button.addEventListener('click', () => { const format = button.dataset.format; if (format === 'json') exportJSON(); else if (format === 'csv') exportCSV(); else exportPDF(); }));
