@@ -21,7 +21,7 @@ function saveRecords() { localStorage.setItem(STORAGE_KEY, JSON.stringify(record
 function escapeHTML(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]); }
 function formatDeliveryTime(timestamp) {
   if (!timestamp) return '';
-  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(timestamp));
+  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(timestamp)).replace(',', ' ·');
 }
 function renderRecords() {
   const today = records.filter(item => item.day === todayKey()).sort((a, b) => Number(b.created || 0) - Number(a.created || 0));
@@ -30,7 +30,7 @@ function renderRecords() {
   emptyState.hidden = today.length > 0;
   recordsList.innerHTML = today.map(item => {
     const deliveryButton = item.movement === 'Reversa' ? '<button class="delivery-button ' + (item.deliveryAt ? 'is-done' : '') + '" data-delivery="' + escapeHTML(item.id) + '" type="button" ' + (item.deliveryAt ? 'disabled' : '') + '>' + (item.deliveryAt ? 'Entrega · ' + escapeHTML(formatDeliveryTime(item.deliveryAt)) : 'Entrega') + '</button>' : '';
-    return '<article class="record-card"><strong class="record-contract">Contrato ' + escapeHTML(item.contract) + '</strong><span class="record-equipment">' + escapeHTML(item.equipment) + '</span><span class="record-barcode">' + escapeHTML(item.barcode) + '</span><div class="record-meta"><span class="badge ' + (item.movement === 'Reversa' ? 'reversa' : '') + '">' + escapeHTML(item.movement) + '</span><time class="record-time">' + escapeHTML(item.time) + '</time></div><div class="record-actions"><button class="record-load" data-load="' + escapeHTML(item.id) + '" type="button">Carregar informações</button>' + deliveryButton + '<button class="record-delete" data-delete="' + escapeHTML(item.id) + '" type="button">Excluir</button></div></article>';
+    return '<article class="record-card"><strong class="record-contract">Contrato ' + escapeHTML(item.contract) + '</strong><span class="record-equipment">' + escapeHTML(item.equipment) + '</span><span class="record-barcode">' + escapeHTML(item.barcode) + '</span><div class="record-meta"><span class="badge ' + (item.movement === 'Reversa' ? 'reversa' : '') + '">' + escapeHTML(item.movement) + '</span><time class="record-time">' + escapeHTML(item.time) + '</time></div><div class="record-actions"><button class="record-load" data-load="' + escapeHTML(item.id) + '" type="button">Carregar Dados</button>' + deliveryButton + '<button class="record-delete" data-delete="' + escapeHTML(item.id) + '" type="button">Excluir</button></div></article>';
   }).join('');
 }
 function showToast(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600); }

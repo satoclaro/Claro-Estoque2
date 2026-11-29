@@ -9,7 +9,7 @@ Aplicação web para registrar equipamentos por contrato e acompanhar as movimen
 3. Selecione o equipamento.
 4. Digite o código de barras ou use o botão de leitura para abrir a câmera, se o navegador oferecer suporte.
 5. Clique em **Adicionar registro**. Os registros do dia aparecem abaixo do formulário.
-6. Use **Carregar informações** em um registro para editar os dados existentes. Cada registro também pode ser excluído.
+6. Use **Carregar Dados** em um registro para editar os dados existentes. Cada registro também pode ser excluído.
 7. Em movimentações **Reversa**, use **Entrega** para registrar o dia e a hora da entrega.
 
 ## Importação e exportação
@@ -39,4 +39,4 @@ A aplicação seleciona o equipamento automaticamente quando o conteúdo lido in
 
 ## Versão
 
-**1.4** — atualização em 29/11/2026 às 00:50.
+**1.7** — atualização em 29/11/2026 às 01:05.

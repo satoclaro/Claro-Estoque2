@@ -12,7 +12,7 @@
   <main class="app-shell">
     <header class="topbar"><a class="brand-mark" aria-label="Controle diário">◉</a><div class="date-label" id="dateLabel"></div><div class="day-count"><span id="recordCount">0</span><small>registros</small></div></header>
     <section class="workspace" aria-label="Novo registro de equipamento">
-      <div class="section-heading"><div class="section-brand"><img src="logo-claro.png" alt="Claro" class="claro-logo"><span class="eyebrow">CONTROLE DE EQUIPAMENTOS</span></div><h1 id="formTitle">Novo registro</h1></div>
+      <div class="section-heading"><div class="section-brand"><img src="./logo-claro.png" alt="Claro" class="claro-logo"><span class="eyebrow">CONTROLE DE EQUIPAMENTOS</span></div><h1 id="formTitle">Novo registro</h1></div>
       <form id="equipmentForm" autocomplete="off">
         <div class="field-block"><label for="contract">Número de contrato</label><div class="input-wrap"><input id="contract" name="contract" type="text" placeholder="Ex.: 00873452" inputmode="numeric" required><button class="inline-action" id="pasteContract" type="button" aria-label="Colar número do contrato">Colar</button></div></div>
         <div class="field-block"><label for="movement">Tipo de movimentação</label><div class="select-wrap"><select id="movement" name="movement" required><option value="" disabled selected>Selecione uma opção</option><option>Cliente</option><option>Reversa</option></select><span class="chevron">⌄</span></div></div>
@@ -26,7 +26,7 @@
       <div class="data-actions"><button id="importButton" class="utility-button" type="button">↑ Importar</button><input id="fileInput" type="file" accept=".json,.csv,application/json,text/csv" hidden><span class="actions-spacer"></span><span class="export-label">Exportar</span><button class="utility-button export-button" data-format="json" type="button">JSON</button><button class="utility-button export-button" data-format="csv" type="button">CSV</button><button class="utility-button export-button" data-format="pdf" type="button">PDF</button></div>
       <div id="recordsList" class="records-list"></div><div id="emptyState" class="empty-state"><span class="empty-symbol">↳</span><span>Nenhum equipamento registrado ainda</span></div>
     </section>
-    <footer class="app-footer">Criado por: Fernando Sato <span>·</span> Versão 1.4 <span>·</span> 29/11/2026 00:50</footer>
+    <footer class="app-footer">Criado por: Fernando Sato <span>·</span> Versão 1.7 <span>·</span> 29/11/2026 01:05</footer>
   </main>
   <section id="printArea" class="print-area" aria-hidden="true"></section>
   <dialog id="scannerDialog" class="scanner-dialog"><div class="scanner-top"><div><span class="eyebrow">LEITOR</span><h2>Escanear código</h2></div><button id="closeScanner" class="close-button" type="button" aria-label="Fechar leitor">×</button></div><div class="camera-stage"><video id="camera" autoplay muted playsinline></video><div class="scan-frame"><i></i></div><p id="scannerMessage">Aponte a câmera para o código de barras</p></div><button id="manualEntry" class="manual-button" type="button">Digitar código manualmente</button></dialog>
