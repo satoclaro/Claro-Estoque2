@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR" w-tid="1">
+<head w-tid="3">
+  
+
+<link rel="stylesheet" href="https://api.websim.com/fonts.css?v=9d564a0446e485bd0d21b5f60354cac8796dd22e">
+<style class="websim-injected websim-ios-mobile-fix">
+/* iOS zoom prevention and overscroll behavior - injected by WebSim */
+html, body {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+}
+input, textarea, select {
+  font-size: max(1rem, 16px) !important;
+}
+</style>
+<script class="websim-injected">__WEBSIM_DATA__={"home":false,"hostOrigin":"https://websim.com","apiOrigin":"https://api.websim.com","isTopLevelFrame":false,"project_id":"7ypotruyepuig37wqttf","preview":true,"activityCaptureMode":"on","route":{"type":"project","id":"7ypotruyepuig37wqttf"},"baseUrl":"https://websim.com/p/7ypotruyepuig37wqttf"}</script>
+<script class="websim-injected" src="https://api.websim.com/dist/index.js?v=9d564a0446e485bd0d21b5f60354cac8796dd22e"></script>
+<meta charset="utf-8" w-tid="5"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" w-tid="7"/>
+  <meta name="theme-color" content="#111214" w-tid="9"/>
+  <title w-tid="11">Controle Diário</title>
+  <link rel="stylesheet" href="styles.css" w-tid="13"/>
+  <script type="module" src="app.js" w-tid="15"></script>
+</head>
+<body w-tid="17">
+  <main class="app-shell" w-tid="19">
+    <header class="topbar" w-tid="21"><a class="brand-mark" aria-label="Controle diário" w-tid="23">◉</a><div class="date-label" id="dateLabel" w-tid="25"></div><div class="day-count" w-tid="27"><span id="recordCount" w-tid="29">0</span><small w-tid="31">registros</small></div></header>
+    <section class="workspace" aria-label="Novo registro de equipamento" w-tid="33">
+      <div class="section-heading" w-tid="35"><div class="section-brand" w-tid="37"><img src="uploads/Claro.svg.png" alt="Claro" class="claro-logo" w-tid="39"/><span class="eyebrow" w-tid="41">CONTROLE DE EQUIPAMENTOS</span></div><h1 id="formTitle" w-tid="43">Novo registro</h1></div>
+      <form id="equipmentForm" autocomplete="off" w-tid="45">
+        <div class="field-block" w-tid="47"><label for="contract" w-tid="49">Número de contrato</label><div class="input-wrap" w-tid="51"><input id="contract" name="contract" type="text" placeholder="Ex.: 00873452" inputmode="numeric" required w-tid="53"/><button class="inline-action" id="pasteContract" type="button" aria-label="Colar número do contrato" w-tid="55">Colar</button></div></div>
+        <div class="field-block" w-tid="57"><label for="movement" w-tid="59">Tipo de movimentação</label><div class="select-wrap" w-tid="61"><select id="movement" name="movement" required w-tid="63"><option value disabled selected w-tid="65">Selecione uma opção</option><option w-tid="67">Cliente</option><option w-tid="69">Reversa</option></select><span class="chevron" w-tid="71">⌄</span></div></div>
+        <div class="field-block" w-tid="73"><label for="equipment" w-tid="75">Equipamento</label><div class="select-wrap" w-tid="77"><select id="equipment" name="equipment" required w-tid="79"><option value disabled selected w-tid="81">Selecione o equipamento</option><option w-tid="83">EMTA (HFC)</option><option w-tid="85">ONT (GPon)</option><option w-tid="87">Decoder</option><option w-tid="89">Smartcard</option><option w-tid="91">Chip</option><option w-tid="93">Mesh Wi-Fi</option></select><span class="chevron" w-tid="95">⌄</span></div></div>
+        <div class="field-block" w-tid="97"><label for="barcode" w-tid="99">Código de barras</label><div class="input-wrap barcode-wrap" w-tid="101"><span class="barcode-icon" aria-hidden="true" w-tid="103">▥</span><input id="barcode" name="barcode" type="text" placeholder="Leia ou digite o código" required w-tid="105"/><button class="scan-button" id="scanButton" type="button" aria-label="Ler código de barras com a câmera" title="Ler código de barras" w-tid="107">⌗</button></div></div>
+        <div class="form-actions" w-tid="109"><button class="save-button" id="saveButton" type="submit" w-tid="111"><span w-tid="113">Adicionar registro</span><span aria-hidden="true" w-tid="115">↗</span></button><button class="cancel-edit" id="cancelEdit" type="button" hidden w-tid="117">Cancelar edição</button></div>
+      </form>
+    </section>
+    <section class="records-section" aria-label="Registros de hoje" w-tid="119">
+      <div class="records-heading" w-tid="121"><h2 w-tid="123">Hoje</h2><span id="todayCount" w-tid="125">0 itens</span></div>
+      <div class="data-actions" w-tid="127"><button id="importButton" class="utility-button" type="button" w-tid="129">↑ Importar</button><input id="fileInput" type="file" accept=".json,.csv,application/json,text/csv" hidden w-tid="131"/><span class="actions-spacer" w-tid="133"></span><span class="export-label" w-tid="135">Exportar</span><button class="utility-button export-button" data-format="json" type="button" w-tid="137">JSON</button><button class="utility-button export-button" data-format="csv" type="button" w-tid="139">CSV</button><button class="utility-button export-button" data-format="pdf" type="button" w-tid="141">PDF</button></div>
+      <div id="recordsList" class="records-list" w-tid="143"></div><div id="emptyState" class="empty-state" w-tid="145"><span class="empty-symbol" w-tid="147">↳</span><span w-tid="149">Nenhum equipamento registrado ainda</span></div>
+    </section>
+    <footer class="app-footer" w-tid="151">Criado por: Fernando Sato <span w-tid="153">·</span> Versão 1.2 <span w-tid="155">·</span> 29/11/2026 00:25</footer>
+  </main>
+  <section id="printArea" class="print-area" aria-hidden="true" w-tid="157"></section>
+  <dialog id="scannerDialog" class="scanner-dialog" w-tid="159"><div class="scanner-top" w-tid="161"><div w-tid="163"><span class="eyebrow" w-tid="165">LEITOR</span><h2 w-tid="167">Escanear código</h2></div><button id="closeScanner" class="close-button" type="button" aria-label="Fechar leitor" w-tid="169">×</button></div><div class="camera-stage" w-tid="171"><video id="camera" autoplay muted playsinline w-tid="173"></video><div class="scan-frame" w-tid="175"><i w-tid="177"></i></div><p id="scannerMessage" w-tid="179">Aponte a câmera para o código de barras</p></div><button id="manualEntry" class="manual-button" type="button" w-tid="181">Digitar código manualmente</button></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" w-tid="183"></div>
+</body>
+</html>
