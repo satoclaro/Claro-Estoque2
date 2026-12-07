@@ -2,7 +2,7 @@
 
 App em HTML para o controle diário de equipamentos do técnico de telecom, com leitura dos dados da etiqueta do EMTA / ONT.
 
-**Versão 2.6 — 07/12/2026 01:28**
+**Versão 2.7 — 07/12/2026 02:00**
 Criado por: Fernando Sato
 
 ## Como usar
@@ -11,7 +11,7 @@ Criado por: Fernando Sato
 2. Abra o arquivo `index.html` no navegador do celular ou do computador (recomendado: Chrome).
 3. Não separe o `index.html` do `logo.png` — a logo ao lado do título é carregada desse arquivo.
 
-Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v2.6 pela primeira vez, os registros da v2.5 (ou anteriores) são trazidos automaticamente.
+Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v2.7 pela primeira vez, os registros da v2.6 (ou anteriores) são trazidos automaticamente.
 
 ## Quantidades (junto com o Registro do dia)
 
@@ -114,7 +114,7 @@ Tema escuro com vermelho Claro, logo ao lado do título "Controle de Equipamento
 
 ## Rodapé e versões
 
-Rodapé fixo do app: "Criado por: Fernando Sato — Versão 2.6 — 07/12/2026 01:28"
+Rodapé fixo do app: "Criado por: Fernando Sato — Versão 2.7 — 07/12/2026 02:00"
 
 A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada.
 
@@ -140,3 +140,4 @@ A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada
 - Versão 2.4 — 07/12/2026 00:55 — foto escolhida aparece NA HORA (pré-visualização imediata com URL.createObjectURL, antes da leitura do arquivo) e mensagem 'Foto escolhida — lendo a etiqueta, aguarde...' aparece logo ao escolher; erro de leitura do arquivo agora mostra mensagem na tela em vez de não acontecer nada. Feito porque na 2.3, no celular, depois de escolher a foto nada aparecia.
 - Versão 2.5 — 07/12/2026 01:09 — CORREÇÃO: ao carregar uma segunda foto, os campos agora são limpos antes da leitura nova — antes o leitor só preenchia campos vazios, então a segunda etiqueta não atualizava nada e o contador dizia '14 campos preenchidos' mesmo sem trocar nenhum valor. Removidos os 3 cartões de quantidades acima de 'Novo registro'. Os contadores de Registros (Total, Instalados, Reversas) viraram botões de filtro, com um 4º botão Pendentes; os botões de filtro antigos (Todos/Cliente/Reversa/Entregas pendentes) foram removidos.
 - Versão 2.6 — 07/12/2026 01:28 — novo botão '📸 Tirar foto da etiqueta' que abre a câmera direto, sem passar pela galeria (caminho alternativo quando a escolha da galeria não entrega a foto ao app). Diagnóstico na tela: ao tocar num botão de foto aparece 'Abrindo a câmera/galeria...'; ao escolher, aparece 'Foto escolhida: <nome> — lendo a etiqueta, aguarde...'; se a foto não chegar ao app, aparece mensagem avisando. Feito porque na 2.5, no celular, a foto escolhida na galeria não carregava — mas testado no navegador em 07/12 01:29 o fluxo da 2.5 FUNCIONOU de ponta a ponta no endereço .../Claro-Estoque2/v3/ (pré-visualização imediata, OCR leu 13 campos, sem erros), então o problema está no celular/navegador dele.
+- Versão 2.7 — 07/12/2026 02:00 — senha com caractere impossível (ex.: '/' lido pelo OCR) é descartada em vez de ser salva errada — vira 'Faltando' e a leitura tenta de novo sozinha; Salvar registro agora salva mesmo com campos vazios ou código duplicado (sem o alerta que bloqueava); botão 'Tirar foto da etiqueta' removido; novo filtro Entregues (roxo) com selo verde '✓ Entregue' no cartão; ao marcar uma Entrega o filtro muda sozinho para Entregues para o registro aparecer como entregue (antes ele sumia da lista de Pendentes e parecia que o botão não funcionava); botão 'Entrega (Reversa)' da seção Acesso agora acha o registro pelo código de barras do formulário quando nenhum cartão está selecionado; botão '🌐 Acessar 192.168.0.1' acima do campo Password na seção Acesso.

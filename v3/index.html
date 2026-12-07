@@ -52,13 +52,14 @@ input:focus,select:focus{outline:none;border-color:var(--red)}
 .save{background:#16a34a}.scan{background:var(--red)}.load{background:#2563eb}.del{background:#dc2626}.deliv{background:#7c3aed}.exp{background:#ea580c}.imp{background:#0891b2}.ghost{background:#374151}.dup{background:#0d9488}.undo{background:#ca8a04}.photo{background:#db2777}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btnrow>*{flex:1;min-width:140px}
 /* Contadores de registros — sao botoes de filtro */
-.regcounts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.regcounts{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}
 .regcount{border-radius:12px;padding:14px 6px;text-align:center;border:2px solid #333;background:#1e1e1e;cursor:pointer;color:#fff;font-family:inherit}
 .regcount b{display:block;font-size:30px;line-height:1.1}.regcount span{display:block;font-size:11px;font-weight:bold;margin-top:4px;text-transform:uppercase}
 .rc-total{border-color:#1d4ed8;background:#172554}.rc-total b{color:#60a5fa}
 .rc-inst{border-color:#15803d;background:#052e16}.rc-inst b{color:#4ade80}
 .rc-rev{border-color:#b91c1c;background:#450a0a}.rc-rev b{color:#f87171}
 .rc-pend{border-color:#b45309;background:#451a03}.rc-pend b{color:#fbbf24}
+.rc-ent{border-color:#7c3aed;background:#2e1065}.rc-ent b{color:#c084fc}
 .regcount.on{box-shadow:0 0 0 2px #fff inset;filter:brightness(1.25)}
 @media(max-width:640px){.regcounts{grid-template-columns:repeat(2,1fr)}.regcount{padding:12px 6px}.regcount b{font-size:24px}.regcount span{font-size:10px}}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
@@ -70,6 +71,7 @@ th{color:#ffb3b8}/* Cartao de registro — estilo da foto 2 */
 .chip-cli{background:#1d4ed8;color:#fff}
 .chip-rev{background:#eab308;color:#000}
 .chip-pend{background:#7f1d1d;color:#fca5a5}
+.chip-ent{background:#14532d;color:#86efac}
 .reg-contrato{font-size:22px;font-weight:bold;margin-top:10px}
 .reg-codigo{color:#d4d4d4;font-size:16px;margin-top:4px}
 .reg-data{color:var(--mut);font-size:13px;margin-top:6px}
@@ -97,10 +99,6 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <div class="foto-btn-wrap" id="fotoWrap">
   <button class="btn photo" type="button" style="margin:0;width:100%">📷 Carregar foto da etiqueta</button>
   <input id="fileFoto" type="file" accept="image/*">
-</div>
-<div class="foto-btn-wrap" id="camWrap" style="margin-top:8px">
-  <button class="btn photo" type="button" style="margin:0;width:100%">📸 Tirar foto da etiqueta</button>
-  <input id="fileCam" type="file" accept="image/*" capture="environment">
 </div>
 <img id="fotoPreview" alt="Foto da etiqueta">
 <p id="ocrStatus"></p>
@@ -137,6 +135,7 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <section class="card" id="secaoAcesso">
 <h2>2. Acesso ao equipamento</h2>
 <p class="sub">Painel 192.168.0.1 e rede Wi-Fi da etiqueta.</p>
+<a class="btn load" href="http://192.168.0.1" target="_blank" rel="noopener" style="display:block;margin-bottom:12px">🌐 Acessar 192.168.0.1</a>
 <div class="grid2">
   <div class="f-rosa"><label for="password">Password</label><input id="password" value="Claro_123456789" readonly autocomplete="off"></div>
   <div class="f-indigo"><label for="ipUsuario">Usuário — 192.168.0.1</label><input id="ipUsuario" placeholder="Usuário do painel" autocomplete="off"></div>
@@ -190,19 +189,21 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
   <button type="button" class="regcount rc-inst" data-f="Cliente"><b id="cInst">0</b><span>Instalados</span></button>
   <button type="button" class="regcount rc-rev" data-f="Reversa"><b id="cRev">0</b><span>Reversas</span></button>
   <button type="button" class="regcount rc-pend" data-f="pendentes"><b id="cPend">0</b><span>Pendentes</span></button>
+  <button type="button" class="regcount rc-ent" data-f="entregues"><b id="cEnt">0</b><span>Entregues</span></button>
 </div>
 <div id="listaRegistros" style="margin-top:12px"></div>
 <p id="empty">Nenhum registro ainda.</p>
 </section>
 </main>
-<footer>Criado por: Fernando Sato - Versão 2.6 - 07/12/2026 01:28</footer>
+<footer>Criado por: Fernando Sato - Versão 2.7 - 07/12/2026 02:00</footer>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const KEY='controleEquipamentosV26';
+const KEY='controleEquipamentosV27';
 let regs=JSON.parse(localStorage.getItem(KEY)||'null');
 if(!regs){ // migra registros da v1.5 (ou anteriores), se existirem
-  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV25')||'null'); }catch(e){ regs=null; }
+  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV26')||'null'); }catch(e){ regs=null; }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV25')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV24')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV23')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV22')||'null'); }catch(e){ regs=null; } }
@@ -308,6 +309,7 @@ function render(){
     if(filtro==='Cliente') return r.movimento==='Cliente';
     if(filtro==='Reversa') return r.movimento==='Reversa';
     if(filtro==='pendentes') return r.movimento==='Reversa' && !r.entregaEm;
+    if(filtro==='entregues') return r.movimento==='Reversa' && r.entregaEm;
     return true;
   });
   $('empty').style.display=list.length?'none':'block';
@@ -318,6 +320,7 @@ function render(){
   setC('cInst',regs.filter(r=>r.movimento==='Cliente').length);
   setC('cRev',regs.filter(r=>r.movimento==='Reversa').length);
   setC('cPend',regs.filter(r=>r.movimento==='Reversa' && !r.entregaEm).length);
+  setC('cEnt',regs.filter(r=>r.movimento==='Reversa' && r.entregaEm).length);
   document.querySelectorAll('.regcount').forEach(x=>x.classList.toggle('on', x.dataset.f===filtro));
   $('listaRegistros').innerHTML=list.map(r=>{
     const p=String(r.criadoEm||'').split(',');
@@ -325,7 +328,7 @@ function render(){
     const dataTxt=d?('Registrado em '+esc(d)+(h?', '+esc(h):'')+(ehHoje(r)&&h?' • hoje às '+esc(h):'')):'';
     const pend=r.movimento==='Reversa' && !r.entregaEm;
     return `<div class="regcard ${selId===r.id?'sel':''}" onclick="selId=${r.id};render()">
-      <div>${r.tipo?`<span class="chip chip-tipo">${esc(r.tipo)}</span>`:''}${r.movimento==='Reversa'?'<span class="chip chip-rev">Reversa</span>':'<span class="chip chip-cli">Cliente</span>'}${pend?'<span class="chip chip-pend">Entrega pendente</span>':''}</div>
+      <div>${r.tipo?`<span class="chip chip-tipo">${esc(r.tipo)}</span>`:''}${r.movimento==='Reversa'?'<span class="chip chip-rev">Reversa</span>':'<span class="chip chip-cli">Cliente</span>'}${pend?'<span class="chip chip-pend">Entrega pendente</span>':''}${r.entregaEm?'<span class="chip chip-ent">✓ Entregue</span>':''}</div>
       <div class="reg-contrato">Contrato ${esc(r.contrato)}</div>
       ${r.barcode?`<div class="reg-codigo">${esc(r.barcode)}</div>`:''}
       ${dataTxt?`<div class="reg-data">${dataTxt}</div>`:''}
@@ -346,7 +349,6 @@ document.querySelectorAll('.regcount').forEach(b=>b.onclick=()=>{
 $('busca').addEventListener('input',render);
 $('btnSave').onclick=()=>{
   const f=readForm();
-  if(!f.contrato||!f.tipo||!f.barcode){alert('Preencha contrato, tipo de equipamento e codigo de barras.');return;}
   pushUndo();
   const r=Object.assign({id:Date.now(),criadoEm:now(),entregaEm:''},f);
   regs.unshift(r); selId=r.id; saveLS(); render(); toast('Registro salvo.');
@@ -357,10 +359,10 @@ function deliver(id){
   const r=regs.find(x=>x.id===id);
   if(!r){alert('Selecione um registro de Reversa na lista.');return false;}
   if(r.movimento!=='Reversa'){alert('Entrega so se aplica a registros de Reversa.');return false;}
-  pushUndo(); r.entregaEm=now(); saveLS(); render(); toast('Entrega registrada: '+r.entregaEm); return true;
+  pushUndo(); r.entregaEm=now(); saveLS(); filtro='entregues'; render(); toast('Entrega registrada: '+r.entregaEm); return true;
 }
 window.deliverReg=id=>deliver(id);
-function deliverSel(){ if(selId==null){alert('Selecione um registro de Reversa na lista.');return;} deliver(selId); }
+function deliverSel(){ if(selId==null){ const bc=($('barcode').value||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(); const r=bc?regs.find(x=>(x.barcode||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase()===bc):null; if(r){ deliver(r.id); return; } alert('Selecione um registro de Reversa na lista.');return;} deliver(selId); }
 $('btnDeliver2').onclick=deliverSel;
 window.undoEntregaReg=id=>{const r=regs.find(x=>x.id===id); if(!r||!r.entregaEm){toast('Este registro nao tem entrega para desfazer.',false);return;} pushUndo(); r.entregaEm=''; saveLS(); render(); toast('Entrega desfeita.');};
 $('btnUndo2').onclick=doUndo;
@@ -619,7 +621,7 @@ function parseLabelText(raw){
   for(let i=0;i<lines.length;i++){
     const reW=/(SENHA|PASSWORD)[\s\-]*WI[-\s]?FI(?:\s*(?:2\.4|5)\s*GHZ)?\s*:?\s*([A-Za-z0-9][A-Za-z0-9\-_]{5,19})/gi;
     let mW;
-    while((mW=reW.exec(lines[i]))){ if(!$('wifiSenha').value) set('wifiSenha', normalizeHex(snapToMac(cleanTok(mW[2])))); }
+    while((mW=reW.exec(lines[i]))){ const wv=normalizeHex(snapToMac(cleanTok(mW[2]))); if(!/[^A-Za-z0-9]/.test(wv) && !$('wifiSenha').value) set('wifiSenha', wv); }
   }
   const ipLineIdx=uplines.findIndex(l=>l.includes('192.168'));
   const userLineIdx=uplines.findIndex(l=>/(USUARIO|USUÁRIO|LOGIN|USERNAME)/.test(l));
@@ -649,6 +651,7 @@ function parseLabelText(raw){
           v=normalizeHex(snapToMac(v+nc));
       }
       if(!v || v.length<6 || v.length>20) continue;
+      if(/[^A-Za-z0-9]/.test(v)) continue;
       if(/^(SENHA|PASSWORD|SSID|WIFI|REDE)$/i.test(v)) continue;
       const plain=v.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
       // A senha do painel muitas vezes e o proprio CM MAC; a do Wi-Fi,
@@ -774,9 +777,8 @@ function fotoEscolhida(input){
   input.value='';
 }
 $('fileFoto').onchange=e=>fotoEscolhida(e.target);
-$('fileCam').onchange=e=>fotoEscolhida(e.target);
 // diagnostico: mostra na tela se o toque chegou ao botao da foto
-['fotoWrap','camWrap'].forEach(id=>{ const w=$(id); if(w) w.addEventListener('click',()=>{ const st=$('ocrStatus'); if(st) st.textContent='Abrindo a câmera/galeria...'; }); });
+const fw=$('fotoWrap'); if(fw) fw.addEventListener('click',()=>{ const st=$('ocrStatus'); if(st) st.textContent='Abrindo a galeria...'; });
 syncTipo();
 render();
 </script></body></html>
