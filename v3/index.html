@@ -51,18 +51,18 @@ input:focus,select:focus{outline:none;border-color:var(--red)}
 .btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .save{background:#16a34a}.scan{background:var(--red)}.load{background:#2563eb}.del{background:#dc2626}.deliv{background:#7c3aed}.exp{background:#ea580c}.imp{background:#0891b2}.ghost{background:#374151}.dup{background:#0d9488}.undo{background:#ca8a04}.photo{background:#db2777}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btnrow>*{flex:1;min-width:140px}
-/* Contadores do dia */
-.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.count{border-radius:12px;padding:16px;text-align:center;border:1px solid #333;background:#1e1e1e}
-.count b{display:block;font-size:32px;line-height:1.1}.count span{font-size:13px;font-weight:bold}
-.count-cliente b{color:#3b82f6}.count-reversa b{color:#eab308}.count-pend b{color:#ef4444}
-@media(max-width:640px){.count{padding:12px 6px}.count b{font-size:24px}.count span{font-size:11px}}
+/* Contadores de registros — sao botoes de filtro */
+.regcounts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.regcount{border-radius:12px;padding:14px 6px;text-align:center;border:2px solid #333;background:#1e1e1e;cursor:pointer;color:#fff;font-family:inherit}
+.regcount b{display:block;font-size:30px;line-height:1.1}.regcount span{display:block;font-size:11px;font-weight:bold;margin-top:4px;text-transform:uppercase}
+.rc-total{border-color:#1d4ed8;background:#172554}.rc-total b{color:#60a5fa}
+.rc-inst{border-color:#15803d;background:#052e16}.rc-inst b{color:#4ade80}
+.rc-rev{border-color:#b91c1c;background:#450a0a}.rc-rev b{color:#f87171}
+.rc-pend{border-color:#b45309;background:#451a03}.rc-pend b{color:#fbbf24}
+.regcount.on{box-shadow:0 0 0 2px #fff inset;filter:brightness(1.25)}
+@media(max-width:640px){.regcounts{grid-template-columns:repeat(2,1fr)}.regcount{padding:12px 6px}.regcount b{font-size:24px}.regcount span{font-size:10px}}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
-th{color:#ffb3b8}/* Filtros da lista de registros */
-.pills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.pill{padding:9px 16px;border-radius:20px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
-.pill.on{background:#dc2626;border-color:#dc2626}
-/* Cartao de registro — estilo da foto 2 */
+th{color:#ffb3b8}/* Cartao de registro — estilo da foto 2 */
 .regcard{border:1px solid #333;border-radius:14px;padding:16px;margin-bottom:12px;background:#1e1e1e;cursor:pointer}
 .regcard.sel{border-color:var(--red)}
 .chip{display:inline-block;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin:0 4px 4px 0}
@@ -86,17 +86,10 @@ footer{position:sticky;bottom:0;background:#0a0a0a;border-top:2px solid var(--re
 #ocrStatus{font-size:13px;color:#fbbf24;margin-top:8px;white-space:pre-wrap}
 #toast{display:none;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#16a34a;color:#fff;padding:12px 18px;border-radius:10px;font-weight:bold;z-index:20;max-width:92vw;text-align:center}
 details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:pre-wrap;word-break:break-word;background:#0f0f0f;padding:10px;border-radius:8px;max-height:220px;overflow:auto}
-@media print{header,.no-print,footer{position:static}body{background:#fff;color:#000}.card{border:1px solid #999;background:#fff}input,select{background:#fff;color:#000}.count{color:#000!important}}
+@media print{header,.no-print,footer{position:static}body{background:#fff;color:#000}.card{border:1px solid #999;background:#fff}input,select{background:#fff;color:#000}.regcount{color:#000!important}}
 </style></head><body>
 <header><img src="logo.png" alt="Claro"><div><h1>Controle de Equipamentos</h1><p>Registro diário do técnico • Claro</p></div><div class="hoje"><b id="qHoje">0</b><span>hoje</span></div></header>
 <main>
-
-<!-- QUANTIDADES DO DIA -->
-<div class="counts" aria-label="Quantidades do dia">
-  <div class="count count-cliente"><b id="qCliente">0</b><span>Cliente</span></div>
-  <div class="count count-reversa"><b id="qReversa">0</b><span>Reversa</span></div>
-  <div class="count count-pend"><b id="qPend">0</b><span>Entregas pendentes</span></div>
-</div>
 
 <!-- NOVO REGISTRO -->
 <section class="card novo">
@@ -188,24 +181,26 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <section class="card">
 <h2>Registros</h2>
 <div style="margin-top:12px"><input id="busca" placeholder="Buscar contrato, código de barras ou tipo..."></div>
-<div class="pills">
-  <button type="button" class="pill on" data-f="todos">Todos</button>
-  <button type="button" class="pill" data-f="Cliente">Cliente</button>
-  <button type="button" class="pill" data-f="Reversa">Reversa</button>
-  <button type="button" class="pill" data-f="pendentes">Entregas pendentes</button>
+<div class="regcounts" aria-label="Filtros por quantidade">
+  <button type="button" class="regcount rc-total on" data-f="todos"><b id="cTotal">0</b><span>Total de equipamentos</span></button>
+  <button type="button" class="regcount rc-inst" data-f="Cliente"><b id="cInst">0</b><span>Instalados</span></button>
+  <button type="button" class="regcount rc-rev" data-f="Reversa"><b id="cRev">0</b><span>Reversas</span></button>
+  <button type="button" class="regcount rc-pend" data-f="pendentes"><b id="cPend">0</b><span>Pendentes</span></button>
 </div>
 <div id="listaRegistros" style="margin-top:12px"></div>
 <p id="empty">Nenhum registro ainda.</p>
 </section>
 </main>
-<footer>Criado por: Fernando Sato - Versão 2.3 - 07/12/2026 00:37</footer>
+<footer>Criado por: Fernando Sato - Versão 2.5 - 07/12/2026 01:09</footer>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const KEY='controleEquipamentosV23';
+const KEY='controleEquipamentosV25';
 let regs=JSON.parse(localStorage.getItem(KEY)||'null');
 if(!regs){ // migra registros da v1.5 (ou anteriores), se existirem
-  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV22')||'null'); }catch(e){ regs=null; }
+  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV24')||'null'); }catch(e){ regs=null; }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV23')||'null'); }catch(e){ regs=null; } }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV22')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV21')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV20')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV19')||'[]'); }catch(e){ regs=[]; } }
@@ -313,9 +308,12 @@ function render(){
   $('empty').style.display=list.length?'none':'block';
   const hoje=regs.filter(ehHoje);
   $('qHoje').textContent=hoje.length;
-  $('qCliente').textContent=hoje.filter(r=>r.movimento==='Cliente').length;
-  $('qReversa').textContent=hoje.filter(r=>r.movimento==='Reversa').length;
-  $('qPend').textContent=regs.filter(r=>r.movimento==='Reversa' && !r.entregaEm).length;
+  const setC=(id,v)=>{const el=$(id); if(el) el.textContent=v;};
+  setC('cTotal',regs.length);
+  setC('cInst',regs.filter(r=>r.movimento==='Cliente').length);
+  setC('cRev',regs.filter(r=>r.movimento==='Reversa').length);
+  setC('cPend',regs.filter(r=>r.movimento==='Reversa' && !r.entregaEm).length);
+  document.querySelectorAll('.regcount').forEach(x=>x.classList.toggle('on', x.dataset.f===filtro));
   $('listaRegistros').innerHTML=list.map(r=>{
     const p=String(r.criadoEm||'').split(',');
     const d=(p[0]||'').trim(), h=(p[1]||'').trim().slice(0,5);
@@ -336,9 +334,8 @@ function render(){
     </div>`;
   }).join('');
 }
-document.querySelectorAll('.pill').forEach(p=>p.onclick=()=>{
-  filtro=p.dataset.f;
-  document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on', x===p));
+document.querySelectorAll('.regcount').forEach(b=>b.onclick=()=>{
+  filtro=b.dataset.f;
   render();
 });
 $('busca').addEventListener('input',render);
@@ -704,8 +701,16 @@ function preprocessFoto(dataUrl){
   });
 }
 const LABEL_NOME={ipUsuario:'usuário 192.168.0.1',ipSenha:'senha 192.168.0.1',wifiUsuario:'usuário Wi-Fi',wifiSenha:'senha Wi-Fi',ssid24:'SSID 2.4 GHz',ssid5:'SSID 5 GHz'};
+function limparCamposEtiqueta(){
+  // Nova foto: limpa os campos da etiqueta anterior para a leitura nova
+  // preencher tudo do zero (o parser so preenche campos vazios).
+  ['fabricante','modelo','docsis','fabricacao','serial','input','cmMac','emtaMac','ipUsuario','ipSenha','wifiUsuario','wifiSenha','ssid24','ssid5','barcode'].forEach(id=>{const el=$(id); if(el) el.value='';});
+  $('tipo').value=''; syncTipo();
+  $('ipSenhaHint').textContent='0 caracteres'; $('wifiSenhaHint').textContent='0 caracteres';
+}
 async function runOcr(){
   if(!fotoDataUrl) return;
+  limparCamposEtiqueta();
   $('ocrStatus').textContent='Lendo a etiqueta... aguarde.';
   $('btnOcrAgain').style.display='none';
   try{
@@ -746,11 +751,18 @@ async function runOcr(){
 $('btnOcrAgain').onclick=()=>runOcr();
 $('fileFoto').onchange=async e=>{
   const f=e.target.files[0]; if(!f)return;
+  const st=$('ocrStatus');
+  const pv=$('fotoPreview');
+  try{ pv.src=URL.createObjectURL(f); }catch(_){}
+  pv.style.display='block';
+  if(st){ st.textContent='Foto escolhida — lendo a etiqueta, aguarde...'; }
   const reader=new FileReader();
   reader.onload=async ()=>{
     fotoDataUrl=reader.result;
-    const pv=$('fotoPreview'); pv.src=fotoDataUrl; pv.style.display='block';
     await runOcr();
+  };
+  reader.onerror=()=>{
+    if(st){ st.textContent='Não consegui ler o arquivo dessa foto. Tente escolher outra foto ou tirar uma nova.'; }
   };
   reader.readAsDataURL(f);
   e.target.value='';

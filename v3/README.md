@@ -2,7 +2,7 @@
 
 App em HTML para o controle diário de equipamentos do técnico de telecom, com leitura dos dados da etiqueta do EMTA / ONT.
 
-**Versão 2.3 — 07/12/2026 00:37**
+**Versão 2.5 — 07/12/2026 01:09**
 Criado por: Fernando Sato
 
 ## Como usar
@@ -11,7 +11,7 @@ Criado por: Fernando Sato
 2. Abra o arquivo `index.html` no navegador do celular ou do computador (recomendado: Chrome).
 3. Não separe o `index.html` do `logo.png` — a logo ao lado do título é carregada desse arquivo.
 
-Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v2.3 pela primeira vez, os registros da v2.2 (ou anteriores) são trazidos automaticamente.
+Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v2.5 pela primeira vez, os registros da v2.4 (ou anteriores) são trazidos automaticamente.
 
 ## Quantidades (junto com o Registro do dia)
 
@@ -114,7 +114,7 @@ Tema escuro com vermelho Claro, logo ao lado do título "Controle de Equipamento
 
 ## Rodapé e versões
 
-Rodapé fixo do app: "Criado por: Fernando Sato — Versão 2.3 — 07/12/2026 00:37"
+Rodapé fixo do app: "Criado por: Fernando Sato — Versão 2.5 — 07/12/2026 01:09"
 
 A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada.
 
@@ -137,3 +137,5 @@ A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada
 - Versão 2.1 — 07/12/2026 00:08 — visual copiado do app simples (fotos): cabeçalho com a quantidade de equipamentos do dia no canto superior direito ("N hoje"), três cartões de contadores — Cliente (azul), Reversa (amarelo) e Entregas pendentes (vermelho); campo 3 Tipo de equipamento agora são botões (EMTA HFC, ONT GPON, Decoder, Smartcard, Chip, Mesh Wi-Fi) em vez de dropdown — tocar num botão escolhe o tipo, e o tipo continua sendo reconhecido sozinho ao ler/digitar o código ou ler a etiqueta; campo 1 com botão azul de colar o contrato; botão vermelho grande "Ler código de barras com a câmera" (abre a câmera com a mira em + e lê o código sozinho); seção Importar e exportar com Importar (laranja), JSON (roxo), CSV (verde) e PDF (vermelho); seção Registros com busca e filtros Todos / Cliente / Reversa / Entregas pendentes, e cada registro em cartão com os tipos e a data ("Registrado em ... • hoje às ..."), botões Carregar, Entrega (verde, só quando Reversa), Desfazer (só quando já tem entrega), Duplicar e Excluir. Botões Cliente/Reversa agora azuis/amarelos como nas fotos. Os registros continuam mostrando somente contrato, Reversa (quando for), equipamento, código e data do registro; o resto continua salvo e exportado.
 - Versão 2.2 — 07/12/2026 00:20 — limpeza do formulário: removido o botão azul de colar ao lado do contrato (tocar no campo já cola sozinho); removidos os textos de instrução abaixo dos campos 1 e 4; removidos o botão e a função "Ler código de barras com a câmera" — a leitura passa a ser só pela foto da etiqueta (botão Carregar foto), que também preenche o código de barras pelo CM MAC. Correção do botão Carregar foto: ele era um rótulo em volta de um campo escondido, que em alguns celulares não abria a escolha da foto — agora é um botão de verdade que abre a câmera/galeria direto.
 - Versão 2.3 — 07/12/2026 00:37 — botão Carregar foto refeito de novo: agora o campo de arquivo fica invisível POR CIMA do botão, então o toque cai direto nele e o celular abre a câmera/galeria sozinho, sem depender de JavaScript. ATENÇÃO: o endereço satoclaro.github.io/Claro não existe mais (o repositório "Claro" não existe no GitHub) — o app está publicado em satoclaro.github.io/Claro-Estoque2/, que ainda estava na versão 1.9. Subir os arquivos deste ZIP na raiz do repositório Claro-Estoque2 e abrir esse endereço; o rodapé tem que mostrar Versão 2.3.
+- Versão 2.4 — 07/12/2026 00:55 — foto escolhida aparece NA HORA (pré-visualização imediata com URL.createObjectURL, antes da leitura do arquivo) e mensagem 'Foto escolhida — lendo a etiqueta, aguarde...' aparece logo ao escolher; erro de leitura do arquivo agora mostra mensagem na tela em vez de não acontecer nada. Feito porque na 2.3, no celular, depois de escolher a foto nada aparecia.
+- Versão 2.5 — 07/12/2026 01:09 — CORREÇÃO: ao carregar uma segunda foto, os campos agora são limpos antes da leitura nova — antes o leitor só preenchia campos vazios, então a segunda etiqueta não atualizava nada e o contador dizia '14 campos preenchidos' mesmo sem trocar nenhum valor. Removidos os 3 cartões de quantidades acima de 'Novo registro'. Os contadores de Registros (Total, Instalados, Reversas) viraram botões de filtro, com um 4º botão Pendentes; os botões de filtro antigos (Todos/Cliente/Reversa/Entregas pendentes) foram removidos.
