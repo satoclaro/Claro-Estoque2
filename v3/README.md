@@ -2,7 +2,7 @@
 
 App em HTML para o controle diário de equipamentos do técnico de telecom, com leitura dos dados da etiqueta do EMTA / ONT.
 
-**Versão 2.1 — 07/12/2026 00:08**
+**Versão 2.2 — 07/12/2026 00:20**
 Criado por: Fernando Sato
 
 ## Como usar
@@ -11,7 +11,7 @@ Criado por: Fernando Sato
 2. Abra o arquivo `index.html` no navegador do celular ou do computador (recomendado: Chrome).
 3. Não separe o `index.html` do `logo.png` — a logo ao lado do título é carregada desse arquivo.
 
-Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v2.1 pela primeira vez, os registros da v2.0 (ou anteriores) são trazidos automaticamente.
+Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v2.2 pela primeira vez, os registros da v2.1 (ou anteriores) são trazidos automaticamente.
 
 ## Quantidades (junto com o Registro do dia)
 
@@ -114,7 +114,7 @@ Tema escuro com vermelho Claro, logo ao lado do título "Controle de Equipamento
 
 ## Rodapé e versões
 
-Rodapé fixo do app: "Criado por: Fernando Sato — Versão 2.1 — 07/12/2026 00:08"
+Rodapé fixo do app: "Criado por: Fernando Sato — Versão 2.2 — 07/12/2026 00:20"
 
 A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada.
 
@@ -135,3 +135,4 @@ A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada
 - Versão 1.9 — 06/12/2026 23:18 — leitura do CM MAC corrigida na raiz: o OCR lia o CM MAC com letras trocadas (0 como O, 5/8 como S, 7 como T) e, sem o CM MAC, todas as correções que dependem dele falhavam (usuário virava CLARO_BASSOF, senha do painel virava ETBASBOF, senha do Wi-Fi virava E7BA550F). Agora o CM MAC é buscado pela palavra "CM MAC" dentro do retângulo e aceito mesmo com letras confusas, conferido com o EMTA MAC (os 10 primeiros caracteres são iguais) e com a senha do painel (que muitas vezes é o próprio CM MAC). Campo 2 agora são dois botões Cliente/Reversa, sem dropdown. Clicar num campo do Acesso copia o valor dele. Registros do dia em lista com quebra de linha (um dado por linha). O código de barras do campo 4 é o mesmo código do CM MAC: ao digitar, preenche o CM MAC; ao ler a etiqueta, o CM MAC preenche o campo 4.
 - Versão 2.0 — 06/12/2026 23:59 — confusão 5 com 8: testado o OCR de verdade na foto da etiqueta — o pré-processamento atual (escala + contraste) já é o melhor (binarizar, dar nitidez ou ampliar 3x pioram a leitura), então ele não mudou; o que mudou foi a correção: o OCR também lê 5 como G e 6, e 8 como S/B — essas trocas agora entram no acerto pelo CM MAC (G vale 5 ou 6); CM e EMTA MACs agora são conferidos digito a digito nos 10 primeiros caracteres, e quando discordam em 5/6/8 a senha do painel desempata (sem ela, vale o CM MAC) — no teste, o EMTA lido como ...6813 voltou a ...5813; e se CM e EMTA continuarem sem bater, o app avisa na leitura para conferir antes de salvar. Registros do dia mostram somente contrato, Reversa (quando for), equipamento, código e data do registro.
 - Versão 2.1 — 07/12/2026 00:08 — visual copiado do app simples (fotos): cabeçalho com a quantidade de equipamentos do dia no canto superior direito ("N hoje"), três cartões de contadores — Cliente (azul), Reversa (amarelo) e Entregas pendentes (vermelho); campo 3 Tipo de equipamento agora são botões (EMTA HFC, ONT GPON, Decoder, Smartcard, Chip, Mesh Wi-Fi) em vez de dropdown — tocar num botão escolhe o tipo, e o tipo continua sendo reconhecido sozinho ao ler/digitar o código ou ler a etiqueta; campo 1 com botão azul de colar o contrato; botão vermelho grande "Ler código de barras com a câmera" (abre a câmera com a mira em + e lê o código sozinho); seção Importar e exportar com Importar (laranja), JSON (roxo), CSV (verde) e PDF (vermelho); seção Registros com busca e filtros Todos / Cliente / Reversa / Entregas pendentes, e cada registro em cartão com os tipos e a data ("Registrado em ... • hoje às ..."), botões Carregar, Entrega (verde, só quando Reversa), Desfazer (só quando já tem entrega), Duplicar e Excluir. Botões Cliente/Reversa agora azuis/amarelos como nas fotos. Os registros continuam mostrando somente contrato, Reversa (quando for), equipamento, código e data do registro; o resto continua salvo e exportado.
+- Versão 2.2 — 07/12/2026 00:20 — limpeza do formulário: removido o botão azul de colar ao lado do contrato (tocar no campo já cola sozinho); removidos os textos de instrução abaixo dos campos 1 e 4; removidos o botão e a função "Ler código de barras com a câmera" — a leitura passa a ser só pela foto da etiqueta (botão Carregar foto), que também preenche o código de barras pelo CM MAC. Correção do botão Carregar foto: ele era um rótulo em volta de um campo escondido, que em alguns celulares não abria a escolha da foto — agora é um botão de verdade que abre a câmera/galeria direto.

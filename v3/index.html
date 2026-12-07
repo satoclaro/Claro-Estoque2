@@ -26,13 +26,9 @@ input[readonly]{opacity:.9;cursor:default}
 /* Novo registro — estilo das fotos */
 .novo label{color:#fff}
 .novo input{border-color:#333}
-.campo-btn{display:flex;gap:10px}
-.campo-btn input{flex:1;min-width:0}
-.paste{background:#2563eb;padding:12px 16px;font-size:20px;flex:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chip-btn{padding:10px 16px;border-radius:20px;border:2px solid #444;background:#1a1a1a;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
 .chip-btn.on{border-color:#22c55e;color:#4ade80;background:#052e16}
-.scan-big{width:100%;background:var(--red);font-size:16px;padding:14px;margin-top:12px}
 .save-big{width:100%;background:#16a34a;font-size:17px;padding:14px;margin-top:12px}
 .bars{color:var(--red);letter-spacing:2px;font-weight:bold}
 input:focus,select:focus{outline:none;border-color:var(--red)}
@@ -81,11 +77,6 @@ th{color:#ffb3b8}/* Filtros da lista de registros */
 .imp-orange{background:#ea580c}.imp-json{background:#7c3aed}.imp-csv{background:#16a34a}.imp-pdf{background:#dc2626}
 .mini{padding:6px 8px;font-size:12px;border-radius:6px;margin:2px 2px 2px 0}
 footer{position:sticky;bottom:0;background:#0a0a0a;border-top:2px solid var(--red);text-align:center;padding:12px;font-size:13px}
-.scan-wrap{position:relative;width:100%;max-width:520px;margin:0 auto}
-.scan-wrap video{display:block;width:100%}
-.aim{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:12px}
-.aim-box{position:absolute;left:20%;top:31%;width:60%;height:38%;border:2px solid rgba(255,255,255,.9);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.38)}
-.crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);font-size:96px;line-height:1;font-weight:700;color:var(--red);text-shadow:0 0 3px #fff,2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,0 4px 14px rgba(0,0,0,.9);user-select:none}
 #fotoPreview{max-width:100%;border:2px solid var(--pink);border-radius:10px;margin-top:10px;display:none}
 #ocrStatus{font-size:13px;color:#fbbf24;margin-top:8px;white-space:pre-wrap}
 #toast{display:none;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#16a34a;color:#fff;padding:12px 18px;border-radius:10px;font-weight:bold;z-index:20;max-width:92vw;text-align:center}
@@ -106,7 +97,8 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <section class="card novo">
 <h2><span class="bars">|||</span> Novo registro</h2>
 <div class="btnrow">
-  <label class="btn photo" style="margin:0;cursor:pointer">📷 Carregar foto da etiqueta<input id="fileFoto" type="file" accept="image/*" hidden></label>
+  <button class="btn photo" id="btnFoto" type="button" style="margin:0;width:100%">📷 Carregar foto da etiqueta</button>
+  <input id="fileFoto" type="file" accept="image/*" hidden>
 </div>
 <img id="fotoPreview" alt="Foto da etiqueta">
 <p id="ocrStatus"></p>
@@ -115,8 +107,7 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 
 
 <div><label for="contrato">1 • Número do contrato</label>
-<div class="campo-btn"><input id="contrato" placeholder="Toque para colar ou digite o contrato" autocomplete="off"><button type="button" class="btn paste" id="btnColar" title="Colar da área de transferência">📋</button></div>
-<p class="hint">Ao tocar no campo, o número copiado é colado automaticamente.</p></div>
+<input id="contrato" placeholder="Toque para colar ou digite o contrato" autocomplete="off"></div>
 
 <div><label>2 • Movimento</label>
 <input type="hidden" id="movimento" value="Cliente">
@@ -135,16 +126,7 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 </div></div>
 
 <div><label for="barcode">4 • Código de barras</label>
-<input id="barcode" placeholder="Numeração da etiqueta" autocomplete="off">
-<button class="btn scan-big" id="btnScan" type="button">📷 Ler código de barras com a câmera</button>
-<div id="scanBox" style="display:none;margin-top:12px">
-  <div class="scan-wrap">
-    <video id="scanVideo" playsinline muted></video>
-    <div class="aim"><div class="aim-box"></div><div class="crosshair">+</div></div>
-  </div>
-  <button class="btn ghost" id="btnScanClose" type="button" style="margin-top:10px;width:100%">Fechar câmera</button>
-</div>
-<p class="hint">Ao ler ou digitar o código, o tipo do equipamento é reconhecido e selecionado automaticamente.</p></div>
+<input id="barcode" placeholder="Numeração da etiqueta" autocomplete="off"></div>
 
 <button class="btn save-big" id="btnSave" type="button">💾 Salvar registro</button>
 </section>
@@ -211,21 +193,21 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <p id="empty">Nenhum registro ainda.</p>
 </section>
 </main>
-<footer>Criado por: Fernando Sato - Versão 2.1 - 07/12/2026 00:08</footer>
+<footer>Criado por: Fernando Sato - Versão 2.2 - 07/12/2026 00:20</footer>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const KEY='controleEquipamentosV21';
+const KEY='controleEquipamentosV22';
 let regs=JSON.parse(localStorage.getItem(KEY)||'null');
 if(!regs){ // migra registros da v1.5 (ou anteriores), se existirem
-  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV20')||'null'); }catch(e){ regs=null; }
+  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV21')||'null'); }catch(e){ regs=null; }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV20')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV19')||'null'); }catch(e){ regs=null; } }
-  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV18')||'null'); }catch(e){ regs=null; } }
-  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV17')||'[]'); }catch(e){ regs=[]; } }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV18')||'[]'); }catch(e){ regs=[]; } }
   if(regs.length) localStorage.setItem(KEY,JSON.stringify(regs));
 }
 regs=regs||[];
-let selId=null, stream=null, undoStack=[], fotoDataUrl='';
+let selId=null, undoStack=[], fotoDataUrl='';
 const $=id=>document.getElementById(id);
 const now=()=>new Date().toLocaleString('pt-BR');
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -273,7 +255,6 @@ setMovimento('Cliente');
 // Colar o contrato da area de transferencia (campo e botao azul)
 async function colarContrato(){ try{ const t=await navigator.clipboard.readText(); if(t) $('contrato').value=t.trim(); }catch(e){ $('contrato').focus(); } }
 $('contrato').addEventListener('click',colarContrato);
-$('btnColar').onclick=colarContrato;
 // Contagem de caracteres das senhas (sem restricao de digitos: as senhas
 // da etiqueta sao alfanumericas e o tamanho varia por modelo)
 function contaChars(el, hintEl){ $(hintEl).textContent=el.value.length+' caracteres'; }
@@ -758,6 +739,7 @@ async function runOcr(){
   }
 }
 $('btnOcrAgain').onclick=()=>runOcr();
+$('btnFoto').onclick=()=>$('fileFoto').click();
 $('fileFoto').onchange=async e=>{
   const f=e.target.files[0]; if(!f)return;
   const reader=new FileReader();
@@ -769,29 +751,6 @@ $('fileFoto').onchange=async e=>{
   reader.readAsDataURL(f);
   e.target.value='';
 };
-// ---- Leitura do codigo de barras com a camera (mira em +) ----
-let scanRaf=null;
-async function startScan(){
-  if(!('BarcodeDetector' in window)){ toast('Este celular não tem leitor de código de barras. Digite o código.', false); return; }
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    const v=$('scanVideo'); v.srcObject=stream; await v.play();
-    $('scanBox').style.display='block';
-    const det=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','upc_a','upc_e','qr_code','codabar','code_93']});
-    const loop=async()=>{
-      if(!stream) return;
-      try{
-        const codes=await det.detect(v);
-        if(codes.length && codes[0].rawValue){ const val=codes[0].rawValue; stopScan(); $('barcode').value=val; $('barcode').dispatchEvent(new Event('input')); toast('Código lido: '+val); return; }
-      }catch(e){}
-      scanRaf=requestAnimationFrame(loop);
-    };
-    loop();
-  }catch(e){ toast('Não foi possível abrir a câmera.', false); }
-}
-function stopScan(){ if(scanRaf){cancelAnimationFrame(scanRaf); scanRaf=null;} if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } $('scanBox').style.display='none'; }
-$('btnScan').onclick=startScan;
-$('btnScanClose').onclick=stopScan;
 syncTipo();
 render();
 </script></body></html>
