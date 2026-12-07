@@ -15,6 +15,12 @@ h2{margin:0 0 6px;font-size:19px;color:#ffb3b8}.sub{color:var(--mut);font-size:1
 label{display:block;font-weight:bold;margin:14px 0 6px;font-size:14px}
 input,select{width:100%;padding:12px;border-radius:8px;border:2px solid #444;background:#0f0f0f;color:#fff;font-size:16px}
 input[readonly]{opacity:.9;cursor:default}
+.mov-btns{display:flex;gap:10px}
+.mov-btn{flex:1;padding:12px;border-radius:8px;border:2px solid #444;background:#1a1a1a;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+.mov-btn.on-cliente{border-color:#22c55e;background:#14532d}
+.mov-btn.on-reversa{border-color:#ef4444;background:#7f1d1d}
+.reg{border:2px solid #444;border-radius:10px;padding:12px;margin-bottom:10px;background:#0f0f0f;cursor:pointer}
+.reg.sel{border-color:var(--red)}
 input:focus,select:focus{outline:none;border-color:var(--red)}
 .hint{font-size:12px;color:var(--mut);margin-top:5px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
@@ -78,8 +84,9 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <div class="f-azul"><label for="contrato">1. Número do contrato (clique no campo para colar da área de transferência)</label>
 <input id="contrato" placeholder="Clique para colar o contrato" autocomplete="off"></div>
 
-<div class="f-verde"><label for="movimento">2. Tipo de movimentação</label>
-<select id="movimento"><option>Cliente</option><option>Reversa</option></select></div>
+<div class="f-verde"><label>2. Tipo de movimentação</label>
+<input type="hidden" id="movimento" value="Cliente">
+<div class="mov-btns"><button type="button" class="mov-btn on-cliente" id="btnCliente">Cliente</button><button type="button" class="mov-btn" id="btnReversa">Reversa</button></div></div>
 
 <div class="f-roxo"><label for="tipo">3. Tipo de equipamento</label>
 <select id="tipo"><option value="">Selecione o tipo</option><option>EMTA (HFC)</option><option>ONT (GPON)</option><option>Decoder</option><option>Smartcard</option><option>Chip</option><option>Mesh Wi-Fi</option></select></div>
@@ -95,7 +102,7 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 </section>
 
 <!-- 2. ACESSO AO EQUIPAMENTO -->
-<section class="card">
+<section class="card" id="secaoAcesso">
 <h2>2. Acesso ao equipamento</h2>
 <p class="sub">Painel 192.168.0.1 e rede Wi-Fi da etiqueta.</p>
 <div class="grid2">
@@ -160,21 +167,21 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
   <button class="btn del" id="btnDelete" type="button">Excluir selecionado</button>
 </div>
 <div style="margin-top:14px"><input id="busca" placeholder="Buscar por contrato, código, S/N, MAC, modelo..."></div>
-<div style="overflow:auto;margin-top:12px"><table><thead><tr><th></th><th>Contrato</th><th>Mov.</th><th>Equipamento</th><th>Código</th><th>Etiqueta</th><th>Acesso / Wi-Fi</th><th>Registro</th><th>Entrega</th><th>Ações</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div id="listaRegistros" style="margin-top:12px"></div>
 <p id="empty">Nenhum registro ainda.</p>
 </section>
 </main>
-<footer>Criado por: Fernando Sato - Versão 1.8 - 06/12/2026 22:53</footer>
+<footer>Criado por: Fernando Sato - Versão 1.9 - 06/12/2026 23:18</footer>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const KEY='controleEquipamentosV18';
+const KEY='controleEquipamentosV19';
 let regs=JSON.parse(localStorage.getItem(KEY)||'null');
 if(!regs){ // migra registros da v1.5 (ou anteriores), se existirem
-  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV17')||'null'); }catch(e){ regs=null; }
+  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV18')||'null'); }catch(e){ regs=null; }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV17')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV16')||'null'); }catch(e){ regs=null; } }
-  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV15')||'null'); }catch(e){ regs=null; } }
-  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV14')||'[]'); }catch(e){ regs=[]; } }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV15')||'[]'); }catch(e){ regs=[]; } }
   if(regs.length) localStorage.setItem(KEY,JSON.stringify(regs));
 }
 regs=regs||[];
@@ -203,13 +210,31 @@ function detect(code){
  if(/^\d{11,12}$/.test(c))return 'Smartcard';
  return '';
 }
-$('barcode').addEventListener('input',e=>{const t=detect(e.target.value); if(t)$('tipo').value=t;});
+$('barcode').addEventListener('input',e=>{
+  const v=e.target.value.trim();
+  const t=detect(v); if(t)$('tipo').value=t;
+  // o codigo de barras do campo 4 e o mesmo codigo do CM MAC
+  if(/^[0-9A-Fa-f]{12}$/.test(v) && !$('cmMac').value) $('cmMac').value=v.toUpperCase().replace(/(..)(?=..)/g,'$1:');
+});
+// Tipo de movimentacao: dois botoes (Cliente / Reversa), sem dropdown
+function setMovimento(v){ $('movimento').value=v; $('btnCliente').classList.toggle('on-cliente', v==='Cliente'); $('btnReversa').classList.toggle('on-reversa', v==='Reversa'); }
+$('btnCliente').onclick=()=>setMovimento('Cliente');
+$('btnReversa').onclick=()=>setMovimento('Reversa');
+setMovimento('Cliente');
 $('contrato').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText(); if(t)$('contrato').value=t.trim();}catch(e){$('contrato').focus();}});
 // Contagem de caracteres das senhas (sem restricao de digitos: as senhas
 // da etiqueta sao alfanumericas e o tamanho varia por modelo)
 function contaChars(el, hintEl){ $(hintEl).textContent=el.value.length+' caracteres'; }
 $('ipSenha').addEventListener('input',()=>contaChars($('ipSenha'),'ipSenhaHint'));
 $('wifiSenha').addEventListener('input',()=>contaChars($('wifiSenha'),'wifiSenhaHint'));
+// Clicar num campo do Acesso copia o valor dele para a area de transferencia
+document.querySelectorAll('#secaoAcesso input:not([type=hidden])').forEach(inp=>{
+  inp.addEventListener('click', async ()=>{
+    if(!inp.value) return;
+    try{ await navigator.clipboard.writeText(inp.value); toast('Copiado: '+inp.value); }
+    catch(e){ inp.select(); try{ document.execCommand('copy'); toast('Copiado: '+inp.value); }catch(_){} }
+  });
+});
 
 function readForm(){
   return {contrato:$('contrato').value.trim(), movimento:$('movimento').value, tipo:$('tipo').value,
@@ -221,7 +246,7 @@ function readForm(){
   ssid24:$('ssid24').value.trim(), ssid5:$('ssid5').value.trim(), foto:fotoDataUrl||''};
 }
 function fillForm(r){
-  $('contrato').value=r.contrato||''; $('movimento').value=r.movimento||'Cliente'; $('tipo').value=r.tipo||'';
+  $('contrato').value=r.contrato||''; setMovimento(r.movimento||'Cliente'); $('tipo').value=r.tipo||'';
   $('barcode').value=r.barcode||''; $('fabricante').value=r.fabricante||''; $('modelo').value=r.modelo||'';
   $('docsis').value=r.docsis||''; $('fabricacao').value=r.fabricacao||''; $('serial').value=r.serial||'';
   $('input').value=r.input||''; $('cmMac').value=r.cmMac||''; $('emtaMac').value=r.emtaMac||'';
@@ -242,20 +267,32 @@ function render(){
   $('qTotal').textContent=regs.length;
   $('qInst').textContent=regs.filter(r=>r.movimento==='Cliente').length;
   $('qRev').textContent=regs.filter(r=>r.movimento==='Reversa').length;
-  $('tbody').innerHTML=list.map(r=>{
-    const etiqueta=[r.fabricante,r.modelo,r.serial?('S/N '+r.serial):'',r.cmMac?('CM '+r.cmMac):''].filter(Boolean).join('<br>');
-    const acesso=[r.ssid24||r.ssid5?('Wi-Fi '+(r.ssid24||r.ssid5)):'',r.ipSenha?('Painel ••••••••••••'):''].filter(Boolean).join('<br>');
-    return `<tr><td><input type="radio" name="sel" ${selId===r.id?'checked':''} onchange="selId=${r.id};render()"></td>
-    <td>${esc(r.contrato)}</td><td><span class="badge ${r.movimento==='Cliente'?'cliente':'reversa'}">${esc(r.movimento)}</span></td>
-    <td>${esc(r.tipo)}</td><td>${esc(r.barcode)}</td><td>${etiqueta||'-'}</td><td>${acesso||'-'}</td>
-    <td>${esc(r.criadoEm||'')}</td><td>${esc(r.entregaEm||'-')}</td>
-    <td style="white-space:nowrap">
-      <button class="btn load mini" onclick="loadReg(${r.id})">Carregar</button>
-      <button class="btn deliv mini" onclick="deliverReg(${r.id})">Entrega</button>
-      <button class="btn undo mini" onclick="undoEntregaReg(${r.id})">Desfazer</button>
-      <button class="btn dup mini" onclick="dupReg(${r.id})">Duplicar</button>
-      <button class="btn del mini" onclick="delReg(${r.id})">Excluir</button>
-    </td></tr>`;
+  $('listaRegistros').innerHTML=list.map(r=>{
+    const linhas=[
+      r.contrato?('Contrato: '+esc(r.contrato)):'',
+      r.movimento==='Reversa'?'<span class="badge reversa">Reversa</span>':'',
+      r.tipo?('Equipamento: '+esc(r.tipo)):'',
+      r.barcode?('Código: '+esc(r.barcode)):'',
+      (r.fabricante||r.modelo)?('Etiqueta: '+esc([r.fabricante,r.modelo].filter(Boolean).join(' '))):'',
+      r.serial?('S/N: '+esc(r.serial)):'',
+      r.cmMac?('CM MAC: '+esc(r.cmMac)):'',
+      r.emtaMac?('EMTA MAC: '+esc(r.emtaMac)):'',
+      (r.ssid24||r.ssid5)?('Wi-Fi: '+esc(r.ssid24||r.ssid5)):'',
+      r.ipUsuario?('Usuário 192.168.0.1: '+esc(r.ipUsuario)):'',
+      r.ipSenha?('Senha 192.168.0.1: ••••••••••••'):'',
+      r.criadoEm?('Registro: '+esc(r.criadoEm)):'',
+      r.entregaEm?('Entrega: '+esc(r.entregaEm)):''
+    ].filter(Boolean).join('<br>');
+    return `<div class="reg ${selId===r.id?'sel':''}" onclick="selId=${r.id};render()">
+      <div>${linhas}</div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn load mini" onclick="event.stopPropagation();loadReg(${r.id})">Carregar</button>
+        ${r.movimento==='Reversa'?`<button class="btn deliv mini" onclick="event.stopPropagation();deliverReg(${r.id})">Entrega</button>`:''}
+        <button class="btn undo mini" onclick="event.stopPropagation();undoEntregaReg(${r.id})">Desfazer</button>
+        <button class="btn dup mini" onclick="event.stopPropagation();dupReg(${r.id})">Duplicar</button>
+        <button class="btn del mini" onclick="event.stopPropagation();delReg(${r.id})">Excluir</button>
+      </div>
+    </div>`;
   }).join('');
 }
 $('busca').addEventListener('input',render);
@@ -381,18 +418,66 @@ function parseLabelText(raw){
   }
   const cmIdx=uplines.findIndex(l=>l.includes('CM')&&l.includes('MAC'));
   const emtaIdx=uplines.findIndex(l=>l.includes('EMTA')&&l.includes('MAC'));
-  const nearMac=idx=>{ if(idx<0) return ''; const mm=macsIn(lines[idx]+' '+(lines[idx+1]||''), true); return mm[0]||''; };
-  const cm=nearMac(cmIdx), em=nearMac(emtaIdx);
-  if(cm) set('cmMac', normalizeHex(cm.replace(/:/g,'')) .replace(/(..)(?=..)/g,'$1:'));
-  if(em) set('emtaMac', normalizeHex(em.replace(/:/g,'')).replace(/(..)(?=..)/g,'$1:'));
-  if(!cm && !em){ const all=macsIn(up); if(all[0]) set('cmMac', all[0]); if(all[1]) set('emtaMac', all[1]); }
+  // O CM MAC vem sempre dentro do retangulo, perto de outro codigo de
+  // barras (EMTA MAC, S/N) — ancora na palavra "CM MAC" e aceita o token
+  // mesmo com letras que o OCR confunde (O=0, S=5/8, I=1, T=7).
+  // Sem isso o CM MAC nao era capturado e TODAS as correcoes que dependem
+  // dele (senhas, usuario, SSIDs) falhavam juntas.
+  function macTokenAfter(idx,labelRe){
+    if(idx<0) return '';
+    const line=lines[idx]||'';
+    const li=line.search(labelRe);
+    const tail=((li>=0?line.slice(li):line)+' '+(lines[idx+1]||'')).replace(/([0-9A-FOSIT])\s+([0-9A-FOSIT])/g,'$1$2');
+    const m=tail.match(/[0-9A-FOSIT]{12}/);
+    return m?m[0].toUpperCase():'';
+  }
+  function cleanDefault(v){ return String(v||'').replace(/O/g,'0').replace(/S/g,'5').replace(/[Il]/g,'1').replace(/T/g,'7').toUpperCase(); }
+  let rawCm=macTokenAfter(cmIdx,/CM\s*MAC/i), rawEm=macTokenAfter(emtaIdx,/EMTA\s*MAC/i);
+  let cmClean=cleanDefault(rawCm), emClean=cleanDefault(rawEm);
+  // CM e EMTA MACs compartilham os 10 primeiros caracteres. Se um deles
+  // foi lido com letra confusa e o outro com o digito certo, usa o digito.
+  if(rawCm && rawEm){
+    const a=[...cmClean], b=[...emClean];
+    for(let i=0;i<10;i++){
+      if(a[i]!==b[i]){
+        const ambA=/[OSIT]/.test(rawCm[i]||''), ambB=/[OSIT]/.test(rawEm[i]||'');
+        if(ambA && !ambB) a[i]=b[i];
+        else if(ambB && !ambA) b[i]=a[i];
+      }
+    }
+    cmClean=a.join(''); emClean=b.join('');
+  }
+  // A senha do painel muitas vezes E o CM MAC: usa os tokens de senha
+  // (12 hex) para confirmar/corrigir o CM MAC quando ele veio confuso.
+  const senhaToks=[];
+  for(let i=0;i<lines.length;i++){
+    if(/ANATEL|CNPJ/.test(uplines[i])) continue;
+    const re=/(SENHA|PASSWORD)\s*:?\s*([^\s]+)/gi; let occ;
+    while((occ=re.exec(lines[i]))){
+      const v=cleanDefault(senhaValue(occ[2]+' '+lines[i].slice(re.lastIndex).split(/\s+/).slice(0,2).join(' ')));
+      if(/^[0-9A-F]{12}$/.test(v)) senhaToks.push(v);
+    }
+  }
+  for(const t of senhaToks){
+    if(!cmClean && cmIdx>=0){ cmClean=t; break; }
+    if(!cmClean) break;
+    let ok=true, diffs=0;
+    for(let i=0;i<12;i++){ if(t[i]!==cmClean[i]){ diffs++; if(!/[OSIT]/.test(rawCm[i]||'')) ok=false; } }
+    if(ok && diffs>0 && diffs<=3){ cmClean=t; break; }
+  }
+  if(cmClean && /^[0-9A-F]{12}$/.test(cmClean)) set('cmMac', cmClean.replace(/(..)(?=..)/g,'$1:'));
+  if(emClean && /^[0-9A-F]{12}$/.test(emClean)) set('emtaMac', emClean.replace(/(..)(?=..)/g,'$1:'));
+  if(!cmClean && !emClean){ const all=macsIn(up); if(all[0]) set('cmMac', all[0]); if(all[1]) set('emtaMac', all[1]); }
   const cmPlain=($('cmMac').value||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
   // ---- SSIDs ----
   function ssidFromLine(i){
     // Exige um separador (_ espaco ou hifen) depois de CLARO/NET:
     // "Network" comeca com NET mas nao e um SSID.
     const toks=[...uplines[i].matchAll(/(CLARO|NET)[\s\-_]+([25]G)?[\s\-_]*([A-Z0-9]{3,14})/g)];
-    return toks.map(t=>({token:(t[1]+'_'+(t[2]||'')+t[3]).replace(/__/g,'_'), band:t[2]||''}));
+    // Banda sem sufixo na linha ("CLARO_2G" com o sufixo na linha de baixo)
+    const bandOnly=[...uplines[i].matchAll(/(CLARO|NET)[\s\-_]+([25]G)(?![A-Z0-9])/g)];
+    return [...toks.map(t=>({token:(t[1]+'_'+(t[2]||'')+t[3]).replace(/__/g,'_'), band:t[2]||''})),
+            ...bandOnly.map(t=>({token:t[1]+'_'+t[2], band:t[2]}))];
   }
   let singleSsid='';
   for(let i=0;i<lines.length;i++){
@@ -404,6 +489,11 @@ function parseLabelText(raw){
       const mm2=tok.match(/^(CLARO_|NET_)([25]G)(.*)$/);
       if(mm2){
         let suf=normalizeHex(mm2[3]);
+        // sufixo partido na linha de baixo ("CLARO_2G" / "BA580F")
+        if(suf.length<6 && i+1<lines.length){
+          const nc=cleanTok((lines[i+1].trim().split(/\s+/)[0]||''));
+          if(/^[A-Z0-9]{2,8}$/i.test(nc) && (suf.length+nc.length)<=8) suf=suf+nc.toUpperCase();
+        }
         if(suf.length===6 && cmPlain && ambig(suf, cmPlain.slice(-6))) suf=cmPlain.slice(-6);
         tok=mm2[1]+mm2[2]+suf;
       }
@@ -417,19 +507,42 @@ function parseLabelText(raw){
   }
   // Uma so rede Wi-Fi, sem banda (ex.: "REDE Wi-Fi: CLARO_662DAC"): vale para as duas.
   if(singleSsid && $('ssid24').value===singleSsid && !$('ssid5').value) set('ssid5', singleSsid);
+  // O codigo de barras do campo 4 e o mesmo codigo do CM MAC: se o OCR
+  // leu o CM MAC e o campo 4 esta vazio, preenche o campo 4 com ele
+  // (e o tipo e reconhecido sozinho).
+  const cp=($('cmMac').value||'').replace(/[^A-Za-z0-9]/g,'');
+  if(cp.length===12 && !$('barcode').value){
+    $('barcode').value=cp;
+    if(typeof detect==='function'){ const t=detect(cp); if(t && !$('tipo').value) $('tipo').value=t; }
+  }
   // ---- Usuarios ----
   for(let i=0;i<lines.length;i++){
-    const mm=lines[i].match(/(USUARIO|USUÁRIO|LOGIN|USERNAME|USER)\s*:?\s*([A-Za-z0-9_][A-Za-z0-9_\-]{2,30})/i);
+    const mm=lines[i].match(/(USUARIO|USUÁRIO|LOGIN|USERNAME|USER)\s*:?\s*(.*)$/i);
     if(!mm) continue;
-    let v=cleanTok(mm[2]);
-    if(!v || /^(SENHA|PASSWORD)$/i.test(v)) continue;
-    // O OCR muitas vezes le o "_" como espaco ("CLARO BA580F") ou some
-    // com ele — junta o proximo pedaco quando o usuario e CLARO/NET.
-    if(/^(CLARO|NET)$/i.test(v)){
-      const after=lines[i].slice(lines[i].indexOf(mm[2])+mm[2].length).trim().split(/\s+/)[0]||'';
-      const suf=cleanTok(after);
-      if(/^[A-Z0-9]{4,12}$/i.test(suf)) v=v.toUpperCase()+'_'+suf.toUpperCase();
+    // O OCR quebra o identificador no meio: "_" vira espaco, ou o sufixo
+    // cai na linha de baixo ("Usuario: CLARO" / "BA580F"). Junta os
+    // pedacos ate completar o sufixo de 6 caracteres do CM MAC.
+    let toks=(mm[2]||'').trim().split(/\s+/).filter(Boolean);
+    const stopAt=toks.findIndex(t=>/^(SENHA|PASSWORD|SSID|REDE|WIFI|IP|FABR|MODELO|S\/N|CM|EMTA|ANATEL)/i.test(t));
+    if(stopAt>=0) toks=toks.slice(0,stopAt);
+    let v='';
+    for(const t of toks){
+      const c=cleanTok(t);
+      if(!c) continue;
+      if(!v) v=c;
+      else if(/^(CLARO|NET)$/i.test(v) && /^[A-Z0-9]{2,12}$/i.test(c)) v=v.toUpperCase()+'_'+c.toUpperCase();
+      else if(/^(CLARO|NET)_/i.test(v) && /^[A-Z0-9]{1,8}$/i.test(c) && v.split('_').pop().length<6) v=v+c.toUpperCase();
+      else break;
     }
+    if(/^(CLARO|NET)(_|$)/i.test(v)){
+      const suf=v.includes('_')?v.split('_').pop():'';
+      if(suf.length<6 && i+1<lines.length){
+        const nc=cleanTok((lines[i+1].trim().split(/\s+/)[0]||''));
+        if(/^[A-Z0-9]{2,8}$/i.test(nc) && (suf.length+nc.length)<=8)
+          v=v.includes('_')?v+nc.toUpperCase():v.toUpperCase()+'_'+nc.toUpperCase();
+      }
+    }
+    if(!v || /^(SENHA|PASSWORD)$/i.test(v)) continue;
     // O sufixo do usuario e os ultimos 6 caracteres do CM MAC.
     const mu=v.match(/^(CLARO|NET)_(.+)$/i);
     if(mu && mu[2].length===6 && cmPlain && ambig(mu[2], cmPlain.slice(-6))) v=mu[1].toUpperCase()+'_'+cmPlain.slice(-6);
@@ -475,6 +588,13 @@ function parseLabelText(raw){
     while((occ=re.exec(lines[i]))){
       n++;
       let v=normalizeHex(snapToMac(senhaValue(occ[2]+' '+lines[i].slice(re.lastIndex).split(/\s+/).slice(0,2).join(' '))));
+      // senha partida na linha de baixo ("Senha: 9877E7BA" / "580F")
+      if(v.length>=6 && v.length<12 && i+1<lines.length){
+        const nx=(lines[i+1].trim().split(/\s+/)[0]||'');
+        const nc=cleanTok(nx);
+        if(/^[A-Za-z0-9]{2,8}$/.test(nc) && (v.length+nc.length)>=10 && (v.length+nc.length)<=16 && !/^(SENHA|PASSWORD|SSID|REDE|WIFI|USUARIO|LOGIN|IP|FABR|MODELO|ANATEL|CM|EMTA|S\/N)/i.test(lines[i+1].trim()))
+          v=normalizeHex(snapToMac(v+nc));
+      }
       if(!v || v.length<6 || v.length>20) continue;
       if(/^(SENHA|PASSWORD|SSID|WIFI|REDE)$/i.test(v)) continue;
       const plain=v.replace(/[^A-Za-z0-9]/g,'').toUpperCase();

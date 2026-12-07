@@ -2,7 +2,7 @@
 
 App em HTML para o controle diário de equipamentos do técnico de telecom, com leitura dos dados da etiqueta do EMTA / ONT.
 
-**Versão 1.8 — 06/12/2026 22:53**
+**Versão 1.9 — 06/12/2026 23:18**
 Criado por: Fernando Sato
 
 ## Como usar
@@ -11,7 +11,7 @@ Criado por: Fernando Sato
 2. Abra o arquivo `index.html` no navegador do celular ou do computador (recomendado: Chrome).
 3. Não separe o `index.html` do `logo.png` — a logo ao lado do título é carregada desse arquivo.
 
-Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v1.8 pela primeira vez, os registros da v1.7 (ou anteriores) são trazidos automaticamente.
+Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v1.9 pela primeira vez, os registros da v1.8 (ou anteriores) são trazidos automaticamente.
 
 ## Quantidades (junto com o Registro do dia)
 
@@ -24,9 +24,9 @@ Três cartões coloridos, atualizados a cada registro:
 ## Os 4 campos
 
 1. **Número do contrato** (azul) — clique no campo para colar automaticamente o número que estiver na área de transferência.
-2. **Movimentação** (verde) — escolha **Cliente** ou **Reversa**.
+2. **Movimentação** (verde) — dois botões: **Cliente** (verde quando ativo) e **Reversa** (vermelho quando ativo). Não há mais dropdown.
 3. **Tipo de equipamento** (roxo) — EMTA (HFC), ONT (GPON), Decoder, Smartcard, Chip ou Mesh Wi-Fi.
-4. **Código de barras** (vermelho) — digite o código. O tipo é reconhecido automaticamente ao digitar.
+4. **Código de barras** (vermelho) — digite o código. O tipo é reconhecido automaticamente ao digitar. **O código de barras é o mesmo código do CM MAC**: ao digitar um código de 12 caracteres hex, o campo CM MAC é preenchido sozinho; e ao ler a etiqueta, o CM MAC lido preenche o campo 4.
 
 Cada campo tem uma cor diferente para diferenciar. Os campos da etiqueta e do acesso também têm cores próprias (ver seções abaixo).
 
@@ -34,7 +34,7 @@ Cada campo tem uma cor diferente para diferenciar. Os campos da etiqueta e do ac
 
 Na seção **2. Acesso ao equipamento** (agora acima dos dados da etiqueta):
 
-- **Password** (rosa) — campo fixo, em primeiro lugar na seção, sempre com `Claro_123456789` dentro. Não muda ao carregar registro nem ao ler a etiqueta.
+- **Password** (rosa) — campo fixo, em primeiro lugar na seção, sempre com `Claro_123456789` dentro. Não muda ao carregar registro nem ao ler a etiqueta. **Clicar em qualquer campo desta seção copia o valor dele** para a área de transferência (serve para colar a senha onde precisar).
 - **Usuário — 192.168.0.1** e **Senha — 192.168.0.1** (índigo). As senhas da etiqueta são **alfanuméricas e o tamanho varia por modelo**: a do painel tem de 12 a 15 caracteres (ex.: `9877E7BA580F`, `89xRRKVK729ykwq`) e muitas vezes é igual ao CM MAC. Não há mais restrição de só números nem de tamanho fixo — o campo aceita letras e números e mostra a contagem de caracteres.
 - **Usuário da rede Wi-Fi** e **Senha da rede Wi-Fi** (verde). A senha do Wi-Fi também é **alfanumérica, de 8 a 12 caracteres** (ex.: `E7BA580F`, `Y8UEC48gwf`, `vHURGZAZTX`). Se a etiqueta não trouxer um usuário de Wi-Fi separado, o app usa o SSID 2.4 GHz como usuário.
 - **SSID 2.4 GHz e 5 GHz**: não aparecem mais como campos no formulário — continuam sendo lidos da etiqueta, salvos no registro, mostrados na lista e exportados. Ambos começam com `CLARO_` ou `NET_`.
@@ -70,7 +70,7 @@ Nesta seção **não há botão Carregar registro** — ele ficou só na seção
 
 ## Registro do dia
 
-Na seção **3. Registro do dia**, a lista mostra contrato, movimentação, equipamento, código, dados da etiqueta, acesso/Wi-Fi, data do registro e data da entrega.
+Na seção **3. Registro do dia**, cada registro é mostrado em lista, com **quebra de linha** (um dado por linha): contrato, Reversa (só aparece quando for Reversa), equipamento, código, etiqueta, S/N, CM MAC, EMTA MAC, Wi-Fi, usuário e senha do painel, data do registro e data da entrega. Clicar no registro seleciona ele; os botões Carregar, Entrega (só quando Reversa), Desfazer, Duplicar e Excluir ficam dentro de cada registro.
 
 Botões no topo da seção (para o registro selecionado na lista):
 
@@ -114,7 +114,7 @@ Tema escuro com vermelho Claro, logo ao lado do título "Controle de Equipamento
 
 ## Rodapé e versões
 
-Rodapé fixo do app: "Criado por: Fernando Sato — Versão 1.8 — 06/12/2026 22:53"
+Rodapé fixo do app: "Criado por: Fernando Sato — Versão 1.9 — 06/12/2026 23:18"
 
 A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada.
 
@@ -132,3 +132,4 @@ A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada
 - `logo.png` — logo da Claro exibida no cabeçalho
 - `README.md` — este arquivo
 - Versão 1.8 — 06/12/2026 22:53 — campo fixo **Password** com `Claro_123456789` em primeiro lugar na seção Acesso ao equipamento.
+- Versão 1.9 — 06/12/2026 23:18 — leitura do CM MAC corrigida na raiz: o OCR lia o CM MAC com letras trocadas (0 como O, 5/8 como S, 7 como T) e, sem o CM MAC, todas as correções que dependem dele falhavam (usuário virava CLARO_BASSOF, senha do painel virava ETBASBOF, senha do Wi-Fi virava E7BA550F). Agora o CM MAC é buscado pela palavra "CM MAC" dentro do retângulo e aceito mesmo com letras confusas, conferido com o EMTA MAC (os 10 primeiros caracteres são iguais) e com a senha do painel (que muitas vezes é o próprio CM MAC). Campo 2 agora são dois botões Cliente/Reversa, sem dropdown. Clicar num campo do Acesso copia o valor dele. Registros do dia em lista com quebra de linha (um dado por linha). O código de barras do campo 4 é o mesmo código do CM MAC: ao digitar, preenche o CM MAC; ao ler a etiqueta, o CM MAC preenche o campo 4.
