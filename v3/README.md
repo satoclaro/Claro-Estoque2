@@ -2,7 +2,7 @@
 
 App em HTML para o controle diário de equipamentos do técnico de telecom, com leitura dos dados da etiqueta do EMTA / ONT.
 
-**Versão 1.5 — 06/12/2026 21:46**
+**Versão 1.6 — 06/12/2026 22:10**
 Criado por: Fernando Sato
 
 ## Como usar
@@ -11,7 +11,7 @@ Criado por: Fernando Sato
 2. Abra o arquivo `index.html` no navegador do celular ou do computador (recomendado: Chrome).
 3. Não separe o `index.html` do `logo.png` — a logo ao lado do título é carregada desse arquivo.
 
-Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v1.4 pela primeira vez, os registros da v1.3 (ou da v1.2) são trazidos automaticamente.
+Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v1.6 pela primeira vez, os registros da v1.5 (ou anteriores) são trazidos automaticamente.
 
 ## Quantidades (topo do app)
 
@@ -45,7 +45,7 @@ Na seção **1. Cadastro de equipamento**, abaixo dos 4 campos:
 O botão **📷 Carregar foto da etiqueta** tem o mesmo tamanho dos outros botões da seção (Salvar e Carregar registro). Ao escolher a foto:
 
 1. A foto aparece logo abaixo dos botões e fica salva junto com o registro.
-2. O app tenta ler a etiqueta sozinho (OCR, pela internet na primeira vez) e preencher: fabricante, modelo, DOCSIS, fabricação, S/N, Input, CM MAC, EMTA MAC, **usuário e senha do painel 192.168.0.1, usuário e senha do Wi-Fi e os SSIDs `CLARO_...` / `NET_...`**. Cada dado é procurado junto do rótulo dele na etiqueta (ex.: a senha do painel é o número de 12 dígitos da linha "Senha" perto de 192.168.0.1 / admin, e a senha do Wi-Fi é o número de 8 dígitos da linha "Senha Wi-Fi") — e não mais o primeiro número que aparecer na etiqueta, que na prática era o S/N ou o MAC. Números com espaço no meio (ex.: `1234 5678 9012`) e senhas na linha de baixo do rótulo também são lidos. Se a etiqueta não trouxer um usuário de Wi-Fi separado, o app usa o SSID 2.4 GHz como usuário.
+2. O app tenta ler a etiqueta sozinho (OCR, pela internet na primeira vez) e preencher: fabricante, modelo, DOCSIS, fabricação, S/N, Input, CM MAC, EMTA MAC, **usuário e senha do painel 192.168.0.1, usuário e senha do Wi-Fi e os SSIDs `CLARO_...` / `NET_...`**. Cada dado é procurado junto do rótulo dele na etiqueta: a senha do painel é o valor da linha "Senha" perto de IP/Usuário/Login, e a senha do Wi-Fi é o valor da linha "Senha Wi-Fi" (ou da "Senha" logo depois de um SSID). O número da ANATEL nunca é usado como senha. Números com espaço no meio (ex.: `1234 5678 9012`) e senhas na linha de baixo do rótulo também são lidos. Se a etiqueta não trouxer um usuário de Wi-Fi separado, o app usa o SSID 2.4 GHz como usuário.
 3. Depois da leitura o app diz o que encontrou e o que faltou (ex.: "Faltando: senha do Wi-Fi, SSID 5 GHz"). Se faltar algo, toque em **🔁 Tentar ler a etiqueta de novo** — a segunda leitura usa a foto original e costuma pegar o que a primeira não pegou.
 4. O texto lido aparece em "Texto lido da etiqueta (OCR)" para conferência.
 5. Se a leitura não conseguir identificar algum campo, preencha manualmente — a foto continua salva.
@@ -56,8 +56,8 @@ O botão **📷 Carregar foto da etiqueta** tem o mesmo tamanho dos outros botõ
 
 Na seção **2. Acesso ao equipamento**:
 
-- **Usuário — 192.168.0.1** e **Senha — 192.168.0.1** (índigo). A senha contém **sempre 12 dígitos** — o campo só aceita números e mostra a contagem (ex.: 9/12 dígitos). Se salvar com a senha incompleta, o app avisa.
-- **Usuário da rede Wi-Fi** e **Senha da rede Wi-Fi** (verde). A senha contém **sempre 8 dígitos** — o campo só aceita números e mostra a contagem (ex.: 5/8 dígitos).
+- **Usuário — 192.168.0.1** e **Senha — 192.168.0.1** (índigo). As senhas da etiqueta são **alfanuméricas e o tamanho varia por modelo**: a do painel tem de 12 a 15 caracteres (ex.: `9877E7BA580F`, `89xRRKVK729ykwq`) e muitas vezes é igual ao CM MAC. Não há mais restrição de só números nem de tamanho fixo — o campo aceita letras e números e mostra a contagem de caracteres.
+- **Usuário da rede Wi-Fi** e **Senha da rede Wi-Fi** (verde). A senha do Wi-Fi também é **alfanumérica, de 8 a 12 caracteres** (ex.: `E7BA580F`, `Y8UEC48gwf`, `vHURGZAZTX`). Se a etiqueta não trouxer um usuário de Wi-Fi separado, o app usa o SSID 2.4 GHz como usuário.
 - **SSID 2.4 GHz** e **SSID 5 GHz** (azul). Ambos começam sempre com `CLARO_` ou `NET_` (ex.: `CLARO_2GXXXXXX`, `NET_5GXXXXXX`).
 
 Botões desta seção (lado a lado, mesmo tamanho):
@@ -113,7 +113,7 @@ Tema escuro com vermelho Claro, logo ao lado do título "Controle de Equipamento
 
 ## Rodapé e versões
 
-Rodapé fixo do app: "Criado por: Fernando Sato — Versão 1.5 — 06/12/2026 21:46"
+Rodapé fixo do app: "Criado por: Fernando Sato — Versão 1.6 — 06/12/2026 22:10"
 
 A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada.
 
@@ -123,6 +123,7 @@ A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada
 - Versão 1.3 — 06/12/2026 21:28 — dados da etiqueta EMTA/ONT (fabricante, modelo, DOCSIS, fabricação, S/N, Input, CM MAC, EMTA MAC), acesso 192.168.0.1 (senha 12 dígitos) e Wi-Fi (senha 8 dígitos, SSID 2.4/5 GHz CLARO_/NET_), foto da etiqueta com leitura automática (OCR), contadores Total / Instalados / Reversas, botões Entrega, Desfazer e Duplicar no registro do dia, botões reorganizados por seção e campos coloridos.
 - Versão 1.4 — 06/12/2026 21:38 — mira em sinal de + no centro da câmera: só lê o código de barras que estiver na mira.
 - Versão 1.5 — 06/12/2026 21:46 — correção da leitura da etiqueta: usuários e senhas agora são procurados junto do rótulo deles (antes a senha pegava o primeiro número da etiqueta, que era o S/N ou o MAC, e os usuários nem eram procurados); números com espaço no meio e senhas na linha de baixo do rótulo; foto pré-processada (contraste) antes do OCR, segunda leitura automática na foto original quando falta algo, aviso dizendo o que foi encontrado e o que faltou, e botão "Tentar ler a etiqueta de novo".
+- Versão 1.6 — 06/12/2026 22:10 — fim da restrição de dígitos: as senhas são alfanuméricas e com tamanho variável (painel 12–15, Wi-Fi 8–12 caracteres), sem travar em só números; corrigido o erro que colocava o número da ANATEL como senha do painel (o ANATEL nunca é usado como senha); cada "Senha:" é decidida pelo que vem antes dela na etiqueta; senha do painel e do Wi-Fi conferidas com o CM MAC (a do painel muitas vezes é o próprio CM MAC e a do Wi-Fi, os últimos 8 caracteres dele), o que também corrige erros do OCR como 0 lido como O e 5/8 lidos como S; usuário do painel lido da linha própria ("Usuario:"/"Login:"); fabricantes KAON e HUMAX e modelos CG3000, HGJ310 e F@ST3895/3896 reconhecidos; testado com as 6 etiquetas reais enviadas (KAON, HUMAX, Sagemcom e Arris) — todos os campos certos.
 
 ## Arquivos deste ZIP
 

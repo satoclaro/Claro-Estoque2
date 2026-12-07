@@ -119,9 +119,9 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <p class="sub">Painel 192.168.0.1 e rede Wi-Fi da etiqueta.</p>
 <div class="grid2">
   <div class="f-indigo"><label for="ipUsuario">Usuário — 192.168.0.1</label><input id="ipUsuario" placeholder="Usuário do painel" autocomplete="off"></div>
-  <div class="f-indigo"><label for="ipSenha">Senha — 192.168.0.1 (sempre 12 dígitos)</label><input id="ipSenha" inputmode="numeric" maxlength="12" placeholder="12 dígitos" autocomplete="off"><p class="hint" id="ipSenhaHint">0/12 dígitos</p></div>
+  <div class="f-indigo"><label for="ipSenha">Senha — 192.168.0.1</label><input id="ipSenha" maxlength="20" placeholder="Senha do painel (letras e números)" autocomplete="off"><p class="hint" id="ipSenhaHint">0 caracteres</p></div>
   <div class="f-verde"><label for="wifiUsuario">Usuário da rede Wi-Fi</label><input id="wifiUsuario" placeholder="Usuário do Wi-Fi" autocomplete="off"></div>
-  <div class="f-verde"><label for="wifiSenha">Senha da rede Wi-Fi (sempre 8 dígitos)</label><input id="wifiSenha" inputmode="numeric" maxlength="8" placeholder="8 dígitos" autocomplete="off"><p class="hint" id="wifiSenhaHint">0/8 dígitos</p></div>
+  <div class="f-verde"><label for="wifiSenha">Senha da rede Wi-Fi</label><input id="wifiSenha" maxlength="16" placeholder="Senha do Wi-Fi (letras e números)" autocomplete="off"><p class="hint" id="wifiSenhaHint">0 caracteres</p></div>
   <div class="f-azul"><label for="ssid24">SSID 2.4 GHz</label><input id="ssid24" placeholder="Começa com CLARO_ ou NET_" autocomplete="off"></div>
   <div class="f-azul"><label for="ssid5">SSID 5 GHz</label><input id="ssid5" placeholder="Começa com CLARO_ ou NET_" autocomplete="off"></div>
 </div>
@@ -159,15 +159,16 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <p id="empty">Nenhum registro ainda.</p>
 </section>
 </main>
-<footer>Criado por: Fernando Sato - Versão 1.5 - 06/12/2026 21:46</footer>
+<footer>Criado por: Fernando Sato - Versão 1.6 - 06/12/2026 22:10</footer>
 <div id="modal"><h2>Ler código de barras</h2><div class="scan-wrap"><video id="video" playsinline></video><div class="aim" aria-hidden="true"><div class="aim-box"></div><div class="crosshair">+</div></div></div><p id="scanMsg">Centralize o sinal + sobre o código de barras. Só o código que estiver na mira será lido.</p><button class="btn ghost" id="btnCloseScan">Fechar</button></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const KEY='controleEquipamentosV15';
+const KEY='controleEquipamentosV16';
 let regs=JSON.parse(localStorage.getItem(KEY)||'null');
-if(!regs){ // migra registros da v1.4 (ou da v1.3 / v1.2), se existirem
-  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV14')||'null'); }catch(e){ regs=null; }
+if(!regs){ // migra registros da v1.5 (ou anteriores), se existirem
+  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV15')||'null'); }catch(e){ regs=null; }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV14')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV13')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV12')||'[]'); }catch(e){ regs=[]; } }
   if(regs.length) localStorage.setItem(KEY,JSON.stringify(regs));
@@ -200,10 +201,11 @@ function detect(code){
 }
 $('barcode').addEventListener('input',e=>{const t=detect(e.target.value); if(t)$('tipo').value=t;});
 $('contrato').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText(); if(t)$('contrato').value=t.trim();}catch(e){$('contrato').focus();}});
-// Senhas com contagem de dígitos
-function soDigitos(el, max, hintEl, total){ el.value=el.value.replace(/\D/g,'').slice(0,max); $(hintEl).textContent=el.value.length+'/'+total+' dígitos'; }
-$('ipSenha').addEventListener('input',()=>soDigitos($('ipSenha'),12,'ipSenhaHint',12));
-$('wifiSenha').addEventListener('input',()=>soDigitos($('wifiSenha'),8,'wifiSenhaHint',8));
+// Contagem de caracteres das senhas (sem restricao de digitos: as senhas
+// da etiqueta sao alfanumericas e o tamanho varia por modelo)
+function contaChars(el, hintEl){ $(hintEl).textContent=el.value.length+' caracteres'; }
+$('ipSenha').addEventListener('input',()=>contaChars($('ipSenha'),'ipSenhaHint'));
+$('wifiSenha').addEventListener('input',()=>contaChars($('wifiSenha'),'wifiSenhaHint'));
 
 function readForm(){
   return {contrato:$('contrato').value.trim(), movimento:$('movimento').value, tipo:$('tipo').value,
@@ -222,8 +224,8 @@ function fillForm(r){
   $('ipUsuario').value=r.ipUsuario||''; $('ipSenha').value=r.ipSenha||'';
   $('wifiUsuario').value=r.wifiUsuario||''; $('wifiSenha').value=r.wifiSenha||'';
   $('ssid24').value=r.ssid24||''; $('ssid5').value=r.ssid5||'';
-  $('ipSenhaHint').textContent=($('ipSenha').value.length)+'/12 dígitos';
-  $('wifiSenhaHint').textContent=($('wifiSenha').value.length)+'/8 dígitos';
+  $('ipSenhaHint').textContent=($('ipSenha').value.length)+' caracteres';
+  $('wifiSenhaHint').textContent=($('wifiSenha').value.length)+' caracteres';
   fotoDataUrl=r.foto||'';
   const pv=$('fotoPreview');
   if(fotoDataUrl){pv.src=fotoDataUrl; pv.style.display='block';} else {pv.style.display='none'; pv.removeAttribute('src');}
@@ -256,8 +258,6 @@ $('busca').addEventListener('input',render);
 $('btnSave').onclick=()=>{
   const f=readForm();
   if(!f.contrato||!f.tipo||!f.barcode){alert('Preencha contrato, tipo de equipamento e codigo de barras.');return;}
-  if(f.ipSenha && f.ipSenha.length!==12){alert('A senha do painel 192.168.0.1 tem sempre 12 digitos. Confira o campo.');return;}
-  if(f.wifiSenha && f.wifiSenha.length!==8){alert('A senha do Wi-Fi tem sempre 8 digitos. Confira o campo.');return;}
   pushUndo();
   const r=Object.assign({id:Date.now(),criadoEm:now(),entregaEm:''},f);
   regs.unshift(r); selId=r.id; saveLS(); render(); toast('Registro salvo.');
@@ -297,67 +297,74 @@ $('fileImp').onchange=async e=>{
   e.target.value='';
 };
 // ---- Foto da etiqueta + OCR ----
-const FABRICANTES=['ARRIS','TECHNICOLOR','SAGEMCOM','HITRON','HUAWEI','ZTE','NOKIA','CISCO','MOTOROLA','INTELBRAS','TP-LINK','MERCUSYS','UBIQUITI','D-LINK','ASUS'];
+const FABRICANTES=['ARRIS','TECHNICOLOR','SAGEMCOM','HITRON','HUAWEI','ZTE','NOKIA','CISCO','MOTOROLA','INTELBRAS','TP-LINK','MERCUSYS','UBIQUITI','D-LINK','ASUS','KAON','HUMAX'];
 function macs(text){
   const m=text.match(/\b(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}\b/g)||[];
   const plain=text.match(/\b[0-9A-F]{12}\b/g)||[];
   return m.concat(plain.filter(p=>/[A-F]/.test(p)));
 }
 function parseLabelText(raw){
-  // A leitura antiga pegava o PRIMEIRO numero de 12 e de 8 digitos da
-  // etiqueta inteira — quase sempre era o S/N, o MAC ou o codigo de
-  // barras, e nunca procurava os usuarios. Agora cada dado e procurado
-  // junto do rotulo dele (linha com USUARIO/SENHA/WI-FI/SSID etc.),
-  // e os numeros podem vir com espaco no meio (ex.: 1234 5678 9012).
+  // Regras aprendidas com as etiquetas reais (KAON, HUMAX, Sagemcom, Arris):
+  // - A senha do painel NAO e so digitos: e alfanumerica, 12 a 15 caracteres
+  //   (ex.: 9877E7BA580F, 89xRRKVK729ykwq, 29TNKXwRJrnJ7yJ) e muitas vezes
+  //   e igual ao CM MAC. A senha do Wi-Fi tambem e alfanumerica, 8 a 12
+  //   caracteres (ex.: E7BA580F, Y8UEC48gwf, vHURGZAZTX, 5245FF25).
+  // - O erro da v1.5: a senha do painel virou 094891911373, que e o numero
+  //   da ANATEL (09489-19-11373) juntado — o ANATEL nunca pode ser senha.
+  // - Cada "Senha:" e decidida pelo contexto: o que vem ANTES dela na
+  //   etiqueta (IP/Usuario/Login = painel; SSID/Wi-Fi/Rede = Wi-Fi).
+  // - O usuario do painel vem numa linha propria ("Usuario: CLARO_..."),
+  //   sem precisar de 192.168 na mesma linha.
   const text=(raw||'').replace(/[|]/g,'I');
   const up=text.toUpperCase();
   const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   const uplines=lines.map(l=>l.toUpperCase());
   const set=(id,v)=>{ if(v && !$(id).value) $(id).value=String(v).trim(); };
-  const cleanTok=s=>String(s||'').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'');
-  // valor depois de um rotulo na mesma linha ("Senha: 123456...") ou na proxima linha
-  function afterLabel(idx, labels){
-    for(const lb of labels){
-      const p=uplines[idx].indexOf(lb);
-      if(p>=0){
-        let rest=lines[idx].slice(p+lb.length).replace(/^[\s:;#\-–—]+/,'').trim();
-        if(rest) return rest;
-        if(lines[idx+1]) return lines[idx+1];
-      }
-    }
-    return '';
+  const cleanTok=s=>String(s||'').replace(/^[^A-Za-z0-9@]+|[^A-Za-z0-9]+$/g,'');
+  // OCR troca 0 por O, 5 por S e 1 por I em codigos hexadecimais.
+  // So corrige quando o valor so tem caracteres de hex (+O/S/I).
+  function normalizeHex(v){
+    v=String(v||'');
+    if(/^[0-9A-FOSIl]+$/.test(v) && /[OSIl]/.test(v) && v.length>=8)
+      return v.replace(/O/g,'0').replace(/S/g,'5').replace(/[Il]/g,'1').toUpperCase();
+    return v;
   }
-  function lineHas(idx, words){ return words.some(w=>uplines[idx].includes(w)); }
-  // sequencias de digitos (com espacos/hifens no meio) com tamanho exato
-  function digitRunIn(s, len){
-    const runs=(s||'').match(/\d(?:[\s\-]?\d){7,}/g)||[];
-    for(const r of runs){ const d=r.replace(/\D/g,''); if(d.length===len) return d; }
-    return '';
+  function lineHas(idx, words){ return idx>=0 && idx<lines.length && words.some(w=>uplines[idx].includes(w)); }
+  const WIFI_W=['WIFI','WI-FI','WI FI','SSID','REDE'];
+  const PAINEL_W=['192.168','USUARIO','USUÁRIO','LOGIN','IP PADRÃO','IP PADRAO','ADMIN','DEFAULT'];
+  // valor depois de "Senha:" — junta grupos de digitos com espaco ("1234 5678 9012")
+  function senhaValue(rest){
+    const toks=String(rest||'').split(/\s+/).filter(Boolean);
+    if(!toks.length) return '';
+    let v=cleanTok(toks[0]), i=1;
+    while(/^\d+$/.test(v) && v.length<8 && i<toks.length && /^\d+$/.test(cleanTok(toks[i]))){ v+=cleanTok(toks[i]); i++; }
+    return v;
   }
-  function digitsNear(idx, len, ctxWords){
-    // mesma linha, se tiver o contexto; senao a proxima linha
-    if(lineHas(idx, ctxWords)){ const d=digitRunIn(lines[idx], len); if(d) return d; }
-    if(lines[idx+1] && lineHas(idx, ctxWords)){ const d=digitRunIn(lines[idx+1], len); if(d) return d; }
-    return '';
-  }
+  // ---- Fabricante / modelo / DOCSIS / fabricacao / S/N / Input / MACs ----
   const fab=FABRICANTES.find(f=>up.includes(f));
   if(fab) set('fabricante', fab.charAt(0)+fab.slice(1).toLowerCase().replace('-link','-Link'));
-  let m=up.match(/MODEL(?:O|E)?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-]{2,20})/) || up.match(/\b(TG\d{4}[A-Z]?|CGM\d{4}[A-Z]?|TC\d{4}[A-Z]?|DG\d{4}[A-Z]?|H[FG]\d{3,4}[A-Z]?)\b/);
-  if(m) set('modelo', m[1]);
-  m=up.match(/DOCSIS\s*([0-9]\.[0-9])/); if(m) set('docsis', m[1]);
+  let m=up.match(/MODEL[OE]?\s*:?\s*([A-Z0-9@][A-Z0-9@\-]{2,20})/)
+    || up.match(/\b(CG\d{4}|HGJ\d{3}|TG\d{4}[A-Z]?|F@?ST\d{4})\b/);
+  if(m) set('modelo', m[1].replace(/^FST/,'F@ST'));
+  if(!$('fabricante').value && $('modelo').value){
+    const mo=$('modelo').value.toUpperCase();
+    if(/^F@?ST/.test(mo)) set('fabricante','Sagemcom');
+    else if(/^TG/.test(mo)) set('fabricante','Arris');
+    else if(/^HGJ/.test(mo)) set('fabricante','Humax');
+    else if(/^CG/.test(mo)) set('fabricante','Kaon');
+  }
+  m=up.match(/DOCSIS\s*([0-9]\.[0-9])/) || up.match(/DOCS[|I1]?\s*S?\s*([0-9]\.[0-9])/) || up.match(/\bD3\.([01])\b/);
+  if(m) set('docsis', m[1].includes('.')?m[1]:('3.'+m[1]));
   m=text.match(/(\d{2}\/\d{2}\/\d{4}|\d{2}\/\d{4}|\d{4}-\d{2})/); if(m) set('fabricacao', m[1]);
-  m=up.match(/(?:S\/?N|SERIAL(?:\s*NO\.?)?|SERIE)\s*[:#]?\s*([A-Z0-9][A-Z0-9\-]{5,24})/);
-  if(m) set('serial', m[1]);
-  m=up.match(/INPUT\s*[:#]?\s*([0-9]+[.,]?[0-9]*\s*V(?:\s*[—\-–]\s*[0-9.]+A)?)/);
-  if(m) set('input', m[1].replace(/\s+/g,' '));
-  // MACs — aceita AA:BB:..., AA-BB-..., AABBCCDDEEFF e AA BB CC DD EE FF
+  m=up.match(/(?:S\/?N|SERIAL(?:\s*NO\.?)?|SERIE)\s*:?\s*([A-Z0-9][A-Z0-9\-]{5,24})/);
+  if(m) set('serial', normalizeHex(m[1]));
+  m=up.match(/INPUT\s*:?\s*([0-9]+[.,]?[0-9]*\s*V(?:\s*DC)?(?:\s*[—\-–]\s*[0-9.]+A)?)/);
+  if(m) set('input', m[1].replace(/\s+/g,' ').trim());
   function macsIn(s, allowPlainDigits){
     const u=(s||'').toUpperCase();
     const out=[];
     (u.match(/\b(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}\b/g)||[]).forEach(x=>out.push(x));
     (u.match(/\b(?:[0-9A-F]{2}\s){5}[0-9A-F]{2}\b/g)||[]).forEach(x=>out.push(x.replace(/\s/g,':')));
-    // MAC sem separador: so aceita se tiver letra (A-F) — ou se a linha
-    // ja diz que e MAC (allowPlainDigits), senao um S/N numerico vira MAC.
     (u.match(/\b[0-9A-F]{12}\b/g)||[]).filter(p=>/[A-F]/.test(p)||allowPlainDigits).forEach(p=>out.push(p.replace(/(..)(?=..)/g,'$1:')));
     return out;
   }
@@ -365,76 +372,105 @@ function parseLabelText(raw){
   const emtaIdx=uplines.findIndex(l=>l.includes('EMTA')&&l.includes('MAC'));
   const nearMac=idx=>{ if(idx<0) return ''; const mm=macsIn(lines[idx]+' '+(lines[idx+1]||''), true); return mm[0]||''; };
   const cm=nearMac(cmIdx), em=nearMac(emtaIdx);
-  if(cm) set('cmMac', cm); if(em) set('emtaMac', em);
+  if(cm) set('cmMac', normalizeHex(cm.replace(/:/g,'')) .replace(/(..)(?=..)/g,'$1:'));
+  if(em) set('emtaMac', normalizeHex(em.replace(/:/g,'')).replace(/(..)(?=..)/g,'$1:'));
   if(!cm && !em){ const all=macsIn(up); if(all[0]) set('cmMac', all[0]); if(all[1]) set('emtaMac', all[1]); }
-  // SSIDs — aceita CLARO_2GXXXX, NET_5GXXXX e ate com espaco/hifen no meio
-  function ssidTokens(){
-    const out=[];
-    const re=/(CLARO|NET)[\s\-_]*([25]G)[\s\-_]*([A-Z0-9]{3,14})/g;
-    let mm; while((mm=re.exec(up))){ out.push(mm[1]+'_'+mm[2]+mm[3]); }
-    const re2=/\b(CLARO_[A-Z0-9\-_]+|NET_[A-Z0-9\-_]+)\b/g;
-    while((mm=re2.exec(up))){ const t=mm[1].replace(/-/g,'_'); if(!out.includes(t)) out.push(t); }
-    return out;
+  const cmPlain=($('cmMac').value||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+  // ---- SSIDs ----
+  function ssidFromLine(i){
+    // Exige um separador (_ espaco ou hifen) depois de CLARO/NET:
+    // "Network" comeca com NET mas nao e um SSID.
+    const toks=[...uplines[i].matchAll(/(CLARO|NET)[\s\-_]+([25]G)?[\s\-_]*([A-Z0-9]{3,14})/g)];
+    return toks.map(t=>({token:(t[1]+'_'+(t[2]||'')+t[3]).replace(/__/g,'_'), band:t[2]||''}));
   }
-  const ssids=ssidTokens();
-  for(const s of ssids){ if(s.includes('2G')) set('ssid24', s); else if(s.includes('5G')) set('ssid5', s); }
-  if(ssids[0] && !$('ssid24').value && !$('ssid5').value) set('ssid24', ssids[0]);
-  if(ssids[1] && !$('ssid5').value && $('ssid24').value!==ssids[1]) set('ssid5', ssids[1]);
-  // --- USUARIOS (a v1.3/1.4 nunca procurava estes campos) ---
+  let singleSsid='';
   for(let i=0;i<lines.length;i++){
-    if(lineHas(i,['WI-FI','WIFI','SSID','REDE']) && !$('wifiUsuario').value){
-      const v=afterLabel(i,['USUARIO WI-FI','USUÁRIO WI-FI','USUARIO WIFI','USUARIO DA REDE','USUARIO','USUÁRIO','USER','USERNAME']);
-      if(v) set('wifiUsuario', cleanTok(v.split(/\s+/)[0]));
-    }
-    if(!$('ipUsuario').value && lineHas(i,['192.168','ADMIN','LOGIN','PAINEL','PANEL','DEFAULT'])){
-      const v=afterLabel(i,['USUARIO','USUÁRIO','USERNAME','USER NAME','USER','LOGIN']);
-      if(v) set('ipUsuario', cleanTok(v.split(/\s+/)[0]));
-    }
-  }
-  // "admin" sozinho numa linha perto do acesso 192.168.0.1
-  if(!$('ipUsuario').value){
-    const ipIdx=uplines.findIndex(l=>l.includes('192.168'));
-    for(let i=Math.max(0,ipIdx-1); i<Math.min(lines.length, ipIdx+4); i++){
-      if(ipIdx>=0 && /^ADMIN$/i.test(lines[i])){ set('ipUsuario','admin'); break; }
+    const toks=ssidFromLine(i);
+    for(const s of toks){
+      let tok=normalizeHex(s.token.replace(/^(CLARO_|NET_)/, (p)=>p));
+      // normaliza so o sufixo apos 2G/5G quando for hex
+      const mm2=tok.match(/^(CLARO_|NET_)([25]G)(.*)$/);
+      if(mm2) tok=mm2[1]+mm2[2]+normalizeHex(mm2[3]);
+      if(s.band==='2G') set('ssid24', tok);
+      else if(s.band==='5G') set('ssid5', tok);
+      // Sem banda no nome: so vale como SSID se for o UNICO token da linha
+      // e a linha for de Wi-Fi/Rede. ("Login: CLARO_D6DFCE" ao lado de
+      // "Wifi 5GHz: ..." NAO e SSID; "Usuario: CLARO_BA580F" tambem nao.)
+      else if(toks.length===1 && lineHas(i, WIFI_W)){ if(!$('ssid24').value) set('ssid24', tok); singleSsid=singleSsid||tok; }
     }
   }
-  if(!$('wifiUsuario').value && $('ssid24').value) set('wifiUsuario', $('ssid24').value); // na etiqueta da Claro o usuario da rede e o proprio SSID
-  // --- SENHAS: primeiro junto do rotulo certo; so depois, qualquer numero da etiqueta ---
-  const BADLINE=['S/N','SERIAL','SERIE','MAC','BARCODE','CODIGO','CÓDIGO','DOCSIS','INPUT','MODEL','FABRIC'];
-  function labeledPassword(len, ctxWords, labelWords){
-    for(let i=0;i<lines.length;i++){
-      if(!lineHas(i, ctxWords)) continue;
-      let d=digitRunIn(lines[i], len);
-      if(!d && lines[i+1]) d=digitRunIn(lines[i+1], len);
-      if(d) return d;
-      // senha alfanumerica de 8 caracteres depois de SENHA/PASSWORD/KEY (so Wi-Fi)
-      if(len===8){
-        const v=afterLabel(i, labelWords);
-        const tok=v?v.split(/\s+/)[0].replace(/[^A-Za-z0-9]/g,''):'';
-        if(/^[A-Za-z0-9]{8}$/.test(tok) && /[A-Za-z]/.test(tok)) return tok;
-      }
-    }
-    return '';
+  // Uma so rede Wi-Fi, sem banda (ex.: "REDE Wi-Fi: CLARO_662DAC"): vale para as duas.
+  if(singleSsid && $('ssid24').value===singleSsid && !$('ssid5').value) set('ssid5', singleSsid);
+  // ---- Usuarios ----
+  for(let i=0;i<lines.length;i++){
+    const mm=lines[i].match(/(USUARIO|USUÁRIO|LOGIN|USERNAME|USER)\s*:?\s*([A-Za-z0-9_][A-Za-z0-9_\-]{2,30})/i);
+    if(!mm) continue;
+    const v=cleanTok(mm[2]);
+    if(!v || /^(SENHA|PASSWORD)$/i.test(v)) continue;
+    // So e usuario de Wi-Fi se o rotulo disser isso ("Usuario Wi-Fi:").
+    // Uma linha "Login: CLARO_D6DFCE" ao lado de "Wifi 5GHz:" continua
+    // sendo o usuario do painel.
+    if(/USUARIO\s*WI|USUÁRIO\s*WI|LOGIN\s*WI/i.test(lines[i]) && !$('wifiUsuario').value) set('wifiUsuario', v);
+    else if(!$('ipUsuario').value) set('ipUsuario', v);
   }
-  function fallbackPassword(len){
-    for(let i=0;i<lines.length;i++){
-      if(lineHas(i, BADLINE)) continue;
-      const d=digitRunIn(lines[i], len);
-      if(d) return d;
+  if(!$('wifiUsuario').value && $('ssid24').value) set('wifiUsuario', $('ssid24').value);
+  // ---- Senhas: cada "Senha:" decidida pelo contexto anterior ----
+  function sectionBefore(idx){
+    for(let j=idx-1;j>=Math.max(0,idx-4);j--){
+      if(lineHas(j, WIFI_W)) return 'wifi';
+      if(lineHas(j, PAINEL_W)) return 'painel';
     }
     return '';
   }
-  if(!$('ipSenha').value){
-    set('ipSenha', labeledPassword(12, ['192.168','ADMIN','DEFAULT','LOGIN','PAINEL','PANEL','SENHA','PASSWORD'], ['SENHA','PASSWORD'])
-      || fallbackPassword(12));
+  // "SENHA WiFi / SENHA Wi-Fi 2.4GHz:" — o valor vem depois do rotulo
+  // completo, nao depois da palavra SENHA sozinha.
+  for(let i=0;i<lines.length;i++){
+    const reW=/(SENHA|PASSWORD)[\s\-]*WI[-\s]?FI(?:\s*(?:2\.4|5)\s*GHZ)?\s*:?\s*([A-Za-z0-9][A-Za-z0-9\-_]{5,19})/gi;
+    let mW;
+    while((mW=reW.exec(lines[i]))){ if(!$('wifiSenha').value) set('wifiSenha', normalizeHex(snapToMac(cleanTok(mW[2])))); }
   }
-  if(!$('wifiSenha').value){
-    set('wifiSenha', labeledPassword(8, ['WI-FI','WIFI','WIRELESS','SSID','WPA','PSK'], ['SENHA','PASSWORD','KEY'])
-      || labeledPassword(8, ['SENHA','PASSWORD'], ['SENHA','PASSWORD'])
-      || fallbackPassword(8));
+  // A senha do painel muitas vezes e igual ao CM MAC, e a do Wi-Fi e os
+  // ultimos 8 caracteres dele. Isso tambem corrige erros do OCR (0 lido
+  // como O, 5/8 lidos como S) quando o valor e hex.
+  function snapToMac(v){
+    if(!cmPlain) return v;
+    const t=String(v||'').toUpperCase();
+    const ambig=(a,b)=>a.length===b.length && [...a].every((c,i)=>c===b[i]||((c==='S'||c==='O'||c==='I')&&/[0-9]/.test(b[i])));
+    if(t.length===12 && ambig(t, cmPlain)) return cmPlain;
+    if(t.length===8 && ambig(t, cmPlain.slice(-8))) return cmPlain.slice(-8);
+    return v;
   }
-  $('ipSenhaHint').textContent=($('ipSenha').value.length)+'/12 dígitos';
-  $('wifiSenhaHint').textContent=($('wifiSenha').value.length)+'/8 dígitos';
+  for(let i=0;i<lines.length;i++){
+    if(/ANATEL|CNPJ/.test(uplines[i])) continue; // ANATEL/CNPJ nunca sao senha
+    const re=/(SENHA|PASSWORD)\s*:?\s*([^\s]+)/gi;
+    let occ, n=0;
+    while((occ=re.exec(lines[i]))){
+      n++;
+      let v=normalizeHex(snapToMac(senhaValue(occ[2]+' '+lines[i].slice(re.lastIndex).split(/\s+/).slice(0,2).join(' '))));
+      if(!v || v.length<6 || v.length>20) continue;
+      if(/^(SENHA|PASSWORD|SSID|WIFI|REDE)$/i.test(v)) continue;
+      const plain=v.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+      if(plain===cmPlain && cmPlain){ if(!$('ipSenha').value) set('ipSenha', v); else if(!$('wifiSenha').value) set('wifiSenha', v); continue; }
+      if(plain.length===8 && cmPlain.endsWith(plain)){ if(!$('wifiSenha').value) set('wifiSenha', v); continue; }
+      let sec='';
+      if(lineHas(i, WIFI_W)) sec='wifi';
+      else if(n>1 && $('ipSenha').value) sec='wifi';
+      else sec=sectionBefore(i);
+      if(!sec) sec=$('ipSenha').value?'wifi':'painel';
+      if(sec==='wifi'){ if(!$('wifiSenha').value) set('wifiSenha', v); }
+      else { if(!$('ipSenha').value) set('ipSenha', v); }
+    }
+  }
+  // Se a mesma senha aparece em duas linhas "Senha:" (ex.: HUMAX, onde a
+  // senha do painel e a do Wi-Fi sao iguais) e o Wi-Fi ficou sem senha,
+  // usa o mesmo valor para o Wi-Fi.
+  if(!$('wifiSenha').value && $('ipSenha').value){
+    let count=0;
+    for(const l of lines){ const mm2=l.match(/SENHA\s*:?\s*([A-Za-z0-9][A-Za-z0-9\-_]{5,19})/gi); if(mm2) count+=mm2.length; }
+    if(count>=2) set('wifiSenha', $('ipSenha').value);
+  }
+  $('ipSenhaHint').textContent=($('ipSenha').value.length)+' caracteres';
+  $('wifiSenhaHint').textContent=($('wifiSenha').value.length)+' caracteres';
   const found=['ipUsuario','ipSenha','wifiUsuario','wifiSenha','ssid24','ssid5'].filter(id=>$(id).value);
   const missing=['ipUsuario','ipSenha','wifiUsuario','wifiSenha','ssid24','ssid5'].filter(id=>!$(id).value);
   const allFilled=['fabricante','modelo','docsis','fabricacao','serial','input','cmMac','emtaMac','ipUsuario','ipSenha','wifiUsuario','wifiSenha','ssid24','ssid5'].filter(id=>$(id).value).length;
@@ -462,7 +498,7 @@ function preprocessFoto(dataUrl){
     img.src=dataUrl;
   });
 }
-const LABEL_NOME={ipUsuario:'usuário 192.168.0.1',ipSenha:'senha 192.168.0.1 (12 dígitos)',wifiUsuario:'usuário Wi-Fi',wifiSenha:'senha Wi-Fi (8 dígitos)',ssid24:'SSID 2.4 GHz',ssid5:'SSID 5 GHz'};
+const LABEL_NOME={ipUsuario:'usuário 192.168.0.1',ipSenha:'senha 192.168.0.1',wifiUsuario:'usuário Wi-Fi',wifiSenha:'senha Wi-Fi',ssid24:'SSID 2.4 GHz',ssid5:'SSID 5 GHz'};
 async function runOcr(){
   if(!fotoDataUrl) return;
   $('ocrStatus').textContent='Lendo a etiqueta... aguarde.';
