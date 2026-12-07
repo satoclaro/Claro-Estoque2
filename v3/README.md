@@ -2,7 +2,7 @@
 
 App em HTML para o controle diário de equipamentos do técnico de telecom, com leitura dos dados da etiqueta do EMTA / ONT.
 
-**Versão 2.7 — 07/12/2026 02:00**
+**Versão 2.9 — 07/12/2026 02:21**
 Criado por: Fernando Sato
 
 ## Como usar
@@ -11,7 +11,7 @@ Criado por: Fernando Sato
 2. Abra o arquivo `index.html` no navegador do celular ou do computador (recomendado: Chrome).
 3. Não separe o `index.html` do `logo.png` — a logo ao lado do título é carregada desse arquivo.
 
-Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v2.7 pela primeira vez, os registros da v2.6 (ou anteriores) são trazidos automaticamente.
+Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v2.9 pela primeira vez, os registros da v2.8 (ou anteriores) são trazidos automaticamente.
 
 ## Quantidades (junto com o Registro do dia)
 
@@ -114,7 +114,7 @@ Tema escuro com vermelho Claro, logo ao lado do título "Controle de Equipamento
 
 ## Rodapé e versões
 
-Rodapé fixo do app: "Criado por: Fernando Sato — Versão 2.7 — 07/12/2026 02:00"
+Rodapé fixo do app: "Criado por: Fernando Sato — Versão 2.9 — 07/12/2026 02:21"
 
 A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada.
 
@@ -141,3 +141,5 @@ A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada
 - Versão 2.5 — 07/12/2026 01:09 — CORREÇÃO: ao carregar uma segunda foto, os campos agora são limpos antes da leitura nova — antes o leitor só preenchia campos vazios, então a segunda etiqueta não atualizava nada e o contador dizia '14 campos preenchidos' mesmo sem trocar nenhum valor. Removidos os 3 cartões de quantidades acima de 'Novo registro'. Os contadores de Registros (Total, Instalados, Reversas) viraram botões de filtro, com um 4º botão Pendentes; os botões de filtro antigos (Todos/Cliente/Reversa/Entregas pendentes) foram removidos.
 - Versão 2.6 — 07/12/2026 01:28 — novo botão '📸 Tirar foto da etiqueta' que abre a câmera direto, sem passar pela galeria (caminho alternativo quando a escolha da galeria não entrega a foto ao app). Diagnóstico na tela: ao tocar num botão de foto aparece 'Abrindo a câmera/galeria...'; ao escolher, aparece 'Foto escolhida: <nome> — lendo a etiqueta, aguarde...'; se a foto não chegar ao app, aparece mensagem avisando. Feito porque na 2.5, no celular, a foto escolhida na galeria não carregava — mas testado no navegador em 07/12 01:29 o fluxo da 2.5 FUNCIONOU de ponta a ponta no endereço .../Claro-Estoque2/v3/ (pré-visualização imediata, OCR leu 13 campos, sem erros), então o problema está no celular/navegador dele.
 - Versão 2.7 — 07/12/2026 02:00 — senha com caractere impossível (ex.: '/' lido pelo OCR) é descartada em vez de ser salva errada — vira 'Faltando' e a leitura tenta de novo sozinha; Salvar registro agora salva mesmo com campos vazios ou código duplicado (sem o alerta que bloqueava); botão 'Tirar foto da etiqueta' removido; novo filtro Entregues (roxo) com selo verde '✓ Entregue' no cartão; ao marcar uma Entrega o filtro muda sozinho para Entregues para o registro aparecer como entregue (antes ele sumia da lista de Pendentes e parecia que o botão não funcionava); botão 'Entrega (Reversa)' da seção Acesso agora acha o registro pelo código de barras do formulário quando nenhum cartão está selecionado; botão '🌐 Acessar 192.168.0.1' acima do campo Password na seção Acesso.
+- Versão 2.8 — 07/12/2026 02:16 — CORREÇÃO DO SALVAMENTO: o registro guardava a foto original inteira (vários MB) e, com 9 registros, o armazenamento do navegador encheu — o Salvar falhava em silêncio, sem mensagem e sem gravar nada. Agora o registro guarda só uma miniatura da foto (máx. 1000px) e, se o armazenamento ainda estiver cheio, o app salva o registro sem a foto e avisa na tela em vez de falhar em silêncio; se nem sem foto couber, mostra 'Não consegui salvar: armazenamento cheio. Exporte e apague registros antigos.' O Salvar só confirma ('Registro salvo.') quando a gravação realmente aconteceu.
+- Versão 2.9 — 07/12/2026 02:21 — o registro NÃO guarda mais a foto (a foto continua aparecendo na tela e sendo lida pelo OCR, mas não é mais salva junto com o registro, para não sobrecarregar o armazenamento). Registros antigos que já têm foto continuam mostrando a foto ao carregar; ao salvar de novo, a foto não é mais guardada.

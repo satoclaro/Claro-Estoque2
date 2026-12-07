@@ -195,14 +195,16 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <p id="empty">Nenhum registro ainda.</p>
 </section>
 </main>
-<footer>Criado por: Fernando Sato - Versão 2.7 - 07/12/2026 02:00</footer>
+<footer>Criado por: Fernando Sato - Versão 2.9 - 07/12/2026 02:21</footer>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const KEY='controleEquipamentosV27';
+const KEY='controleEquipamentosV29';
 let regs=JSON.parse(localStorage.getItem(KEY)||'null');
 if(!regs){ // migra registros da v1.5 (ou anteriores), se existirem
-  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV26')||'null'); }catch(e){ regs=null; }
+  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV28')||'null'); }catch(e){ regs=null; }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV27')||'null'); }catch(e){ regs=null; } }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV26')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV25')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV24')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV23')||'null'); }catch(e){ regs=null; } }
@@ -217,7 +219,18 @@ let selId=null, undoStack=[], fotoDataUrl='';
 const $=id=>document.getElementById(id);
 const now=()=>new Date().toLocaleString('pt-BR');
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function saveLS(){localStorage.setItem(KEY,JSON.stringify(regs))}
+function saveLS(){
+  try{ localStorage.setItem(KEY,JSON.stringify(regs)); return true; }
+  catch(e){
+    // Armazenamento cheio (as fotos sao grandes): salva os registros sem as fotos
+    try{
+      regs=regs.map(r=>{const c=Object.assign({},r); c.foto=''; return c;});
+      localStorage.setItem(KEY,JSON.stringify(regs));
+      toast('Armazenamento cheio: registros salvos sem as fotos para caber.',false);
+      return true;
+    }catch(e2){ toast('Não consegui salvar: armazenamento cheio. Exporte e apague registros antigos.',false); return false; }
+  }
+}
 function toast(msg,ok){const t=$('toast'); t.textContent=msg; t.style.background=ok===false?'#dc2626':'#16a34a'; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',3200);}
 function pushUndo(){undoStack.push(JSON.stringify(regs)); if(undoStack.length>20)undoStack.shift();}
 function doUndo(){
@@ -282,7 +295,7 @@ function readForm(){
   input:$('input').value.trim(), cmMac:$('cmMac').value.trim().toUpperCase(), emtaMac:$('emtaMac').value.trim().toUpperCase(),
   ipUsuario:$('ipUsuario').value.trim(), ipSenha:$('ipSenha').value.trim(),
   wifiUsuario:$('wifiUsuario').value.trim(), wifiSenha:$('wifiSenha').value.trim(),
-  ssid24:$('ssid24').value.trim(), ssid5:$('ssid5').value.trim(), foto:fotoDataUrl||''};
+  ssid24:$('ssid24').value.trim(), ssid5:$('ssid5').value.trim(), foto:''};
 }
 function fillForm(r){
   $('contrato').value=r.contrato||''; setMovimento(r.movimento||'Cliente'); $('tipo').value=r.tipo||''; syncTipo();
@@ -351,7 +364,9 @@ $('btnSave').onclick=()=>{
   const f=readForm();
   pushUndo();
   const r=Object.assign({id:Date.now(),criadoEm:now(),entregaEm:''},f);
-  regs.unshift(r); selId=r.id; saveLS(); render(); toast('Registro salvo.');
+  regs.unshift(r); selId=r.id;
+  if(saveLS()){ render(); toast('Registro salvo.'); }
+  else { regs.shift(); selId=null; undoStack.pop(); render(); }
 };
 window.loadReg=id=>{const r=regs.find(x=>x.id===id); if(!r)return; selId=id; fillForm(r); render(); window.scrollTo({top:0,behavior:'smooth'});};
 window.delReg=id=>{if(!confirm('Excluir este registro?'))return; pushUndo(); regs=regs.filter(x=>x.id!==id); if(selId===id)selId=null; saveLS(); render(); toast('Registro excluido. Use Desfazer para voltar.');};
