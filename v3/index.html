@@ -94,9 +94,13 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <!-- NOVO REGISTRO -->
 <section class="card novo">
 <h2><span class="bars">|||</span> Novo registro</h2>
-<div class="foto-btn-wrap">
+<div class="foto-btn-wrap" id="fotoWrap">
   <button class="btn photo" type="button" style="margin:0;width:100%">📷 Carregar foto da etiqueta</button>
   <input id="fileFoto" type="file" accept="image/*">
+</div>
+<div class="foto-btn-wrap" id="camWrap" style="margin-top:8px">
+  <button class="btn photo" type="button" style="margin:0;width:100%">📸 Tirar foto da etiqueta</button>
+  <input id="fileCam" type="file" accept="image/*" capture="environment">
 </div>
 <img id="fotoPreview" alt="Foto da etiqueta">
 <p id="ocrStatus"></p>
@@ -191,14 +195,15 @@ details{margin-top:10px;font-size:12px;color:var(--mut)}details pre{white-space:
 <p id="empty">Nenhum registro ainda.</p>
 </section>
 </main>
-<footer>Criado por: Fernando Sato - Versão 2.5 - 07/12/2026 01:09</footer>
+<footer>Criado por: Fernando Sato - Versão 2.6 - 07/12/2026 01:28</footer>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const KEY='controleEquipamentosV25';
+const KEY='controleEquipamentosV26';
 let regs=JSON.parse(localStorage.getItem(KEY)||'null');
 if(!regs){ // migra registros da v1.5 (ou anteriores), se existirem
-  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV24')||'null'); }catch(e){ regs=null; }
+  try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV25')||'null'); }catch(e){ regs=null; }
+  if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV24')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV23')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV22')||'null'); }catch(e){ regs=null; } }
   if(!regs){ try{ regs=JSON.parse(localStorage.getItem('controleEquipamentosV21')||'null'); }catch(e){ regs=null; } }
@@ -749,24 +754,29 @@ async function runOcr(){
   }
 }
 $('btnOcrAgain').onclick=()=>runOcr();
-$('fileFoto').onchange=async e=>{
-  const f=e.target.files[0]; if(!f)return;
+function fotoEscolhida(input){
   const st=$('ocrStatus');
+  const f=input.files && input.files[0];
+  if(!f){ if(st) st.textContent='A foto foi escolhida mas não chegou ao app. Tente tirar a foto com a câmera.'; return; }
   const pv=$('fotoPreview');
+  if(st) st.textContent='Foto escolhida: '+f.name+' — lendo a etiqueta, aguarde...';
   try{ pv.src=URL.createObjectURL(f); }catch(_){}
   pv.style.display='block';
-  if(st){ st.textContent='Foto escolhida — lendo a etiqueta, aguarde...'; }
   const reader=new FileReader();
   reader.onload=async ()=>{
     fotoDataUrl=reader.result;
     await runOcr();
   };
   reader.onerror=()=>{
-    if(st){ st.textContent='Não consegui ler o arquivo dessa foto. Tente escolher outra foto ou tirar uma nova.'; }
+    if(st) st.textContent='Não consegui ler o arquivo dessa foto. Tente escolher outra foto ou tirar uma nova.';
   };
   reader.readAsDataURL(f);
-  e.target.value='';
-};
+  input.value='';
+}
+$('fileFoto').onchange=e=>fotoEscolhida(e.target);
+$('fileCam').onchange=e=>fotoEscolhida(e.target);
+// diagnostico: mostra na tela se o toque chegou ao botao da foto
+['fotoWrap','camWrap'].forEach(id=>{ const w=$(id); if(w) w.addEventListener('click',()=>{ const st=$('ocrStatus'); if(st) st.textContent='Abrindo a câmera/galeria...'; }); });
 syncTipo();
 render();
 </script></body></html>
