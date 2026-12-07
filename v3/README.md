@@ -2,7 +2,7 @@
 
 App em HTML para o controle diário de equipamentos do técnico de telecom, com leitura dos dados da etiqueta do EMTA / ONT.
 
-**Versão 1.6 — 06/12/2026 22:10**
+**Versão 1.8 — 06/12/2026 22:53**
 Criado por: Fernando Sato
 
 ## Como usar
@@ -11,9 +11,9 @@ Criado por: Fernando Sato
 2. Abra o arquivo `index.html` no navegador do celular ou do computador (recomendado: Chrome).
 3. Não separe o `index.html` do `logo.png` — a logo ao lado do título é carregada desse arquivo.
 
-Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v1.6 pela primeira vez, os registros da v1.5 (ou anteriores) são trazidos automaticamente.
+Não precisa instalar nada nem ter servidor. Os registros ficam salvos no próprio navegador (localStorage), neste aparelho. Ao abrir a v1.8 pela primeira vez, os registros da v1.7 (ou anteriores) são trazidos automaticamente.
 
-## Quantidades (topo do app)
+## Quantidades (junto com o Registro do dia)
 
 Três cartões coloridos, atualizados a cada registro:
 
@@ -26,13 +26,22 @@ Três cartões coloridos, atualizados a cada registro:
 1. **Número do contrato** (azul) — clique no campo para colar automaticamente o número que estiver na área de transferência.
 2. **Movimentação** (verde) — escolha **Cliente** ou **Reversa**.
 3. **Tipo de equipamento** (roxo) — EMTA (HFC), ONT (GPON), Decoder, Smartcard, Chip ou Mesh Wi-Fi.
-4. **Código de barras** (vermelho) — digite ou leia com a câmera.
+4. **Código de barras** (vermelho) — digite o código. O tipo é reconhecido automaticamente ao digitar.
 
 Cada campo tem uma cor diferente para diferenciar. Os campos da etiqueta e do acesso também têm cores próprias (ver seções abaixo).
 
+## Acesso ao equipamento
+
+Na seção **2. Acesso ao equipamento** (agora acima dos dados da etiqueta):
+
+- **Password** (rosa) — campo fixo, em primeiro lugar na seção, sempre com `Claro_123456789` dentro. Não muda ao carregar registro nem ao ler a etiqueta.
+- **Usuário — 192.168.0.1** e **Senha — 192.168.0.1** (índigo). As senhas da etiqueta são **alfanuméricas e o tamanho varia por modelo**: a do painel tem de 12 a 15 caracteres (ex.: `9877E7BA580F`, `89xRRKVK729ykwq`) e muitas vezes é igual ao CM MAC. Não há mais restrição de só números nem de tamanho fixo — o campo aceita letras e números e mostra a contagem de caracteres.
+- **Usuário da rede Wi-Fi** e **Senha da rede Wi-Fi** (verde). A senha do Wi-Fi também é **alfanumérica, de 8 a 12 caracteres** (ex.: `E7BA580F`, `Y8UEC48gwf`, `vHURGZAZTX`). Se a etiqueta não trouxer um usuário de Wi-Fi separado, o app usa o SSID 2.4 GHz como usuário.
+- **SSID 2.4 GHz e 5 GHz**: não aparecem mais como campos no formulário — continuam sendo lidos da etiqueta, salvos no registro, mostrados na lista e exportados. Ambos começam com `CLARO_` ou `NET_`.
+
 ## Dados da etiqueta (EMTA / ONT)
 
-Na seção **1. Cadastro de equipamento**, abaixo dos 4 campos:
+Na seção **Dados da etiqueta**, depois da seção de Acesso:
 
 - **Fabricante** e **Modelo** (ciano/verde-água)
 - **DOCSIS** e **Fabricação** (laranja)
@@ -42,25 +51,17 @@ Na seção **1. Cadastro de equipamento**, abaixo dos 4 campos:
 
 ### Carregar foto da etiqueta
 
-O botão **📷 Carregar foto da etiqueta** tem o mesmo tamanho dos outros botões da seção (Salvar e Carregar registro). Ao escolher a foto:
+O botão **📷 Carregar foto da etiqueta** fica no **topo** do cadastro, antes dos 4 campos. Ao escolher a foto:
 
-1. A foto aparece logo abaixo dos botões e fica salva junto com o registro.
-2. O app tenta ler a etiqueta sozinho (OCR, pela internet na primeira vez) e preencher: fabricante, modelo, DOCSIS, fabricação, S/N, Input, CM MAC, EMTA MAC, **usuário e senha do painel 192.168.0.1, usuário e senha do Wi-Fi e os SSIDs `CLARO_...` / `NET_...`**. Cada dado é procurado junto do rótulo dele na etiqueta: a senha do painel é o valor da linha "Senha" perto de IP/Usuário/Login, e a senha do Wi-Fi é o valor da linha "Senha Wi-Fi" (ou da "Senha" logo depois de um SSID). O número da ANATEL nunca é usado como senha. Números com espaço no meio (ex.: `1234 5678 9012`) e senhas na linha de baixo do rótulo também são lidos. Se a etiqueta não trouxer um usuário de Wi-Fi separado, o app usa o SSID 2.4 GHz como usuário.
+1. A foto aparece logo abaixo do botão, no topo do cadastro, e fica salva junto com o registro.
+2. O app tenta ler a etiqueta sozinho (OCR, pela internet na primeira vez) e preencher: fabricante, modelo, DOCSIS, fabricação, S/N, Input, CM MAC, EMTA MAC, **usuário e senha do painel 192.168.0.1, usuário e senha do Wi-Fi e os SSIDs `CLARO_...` / `NET_...`**. Cada dado é procurado junto do rótulo dele na etiqueta. A senha do painel tem sempre MAIS DE 8 caracteres e fica sempre ABAIXO das linhas do IP 192.168.0.1 e do usuário — é essa a regra que decide qual "Senha:" é a do painel. A senha do Wi-Fi é o valor da linha "Senha Wi-Fi" (ou da "Senha" junto de um SSID). O "_" (underline) é respeitado: se o OCR ler "CLARO BA580F", o app junta para "CLARO_BA580F". O número da ANATEL nunca é usado como senha. Números com espaço no meio (ex.: `1234 5678 9012`) e senhas na linha de baixo do rótulo também são lidos. Se a etiqueta não trouxer um usuário de Wi-Fi separado, o app usa o SSID 2.4 GHz como usuário.
 3. Depois da leitura o app diz o que encontrou e o que faltou (ex.: "Faltando: senha do Wi-Fi, SSID 5 GHz"). Se faltar algo, toque em **🔁 Tentar ler a etiqueta de novo** — a segunda leitura usa a foto original e costuma pegar o que a primeira não pegou.
 4. O texto lido aparece em "Texto lido da etiqueta (OCR)" para conferência.
 5. Se a leitura não conseguir identificar algum campo, preencha manualmente — a foto continua salva.
 
 **Confira todos os campos antes de salvar.** A leitura automática pode trocar letras por números (ex.: O por 0) na etiqueta. Para a leitura funcionar melhor: fotografe a etiqueta de frente, bem iluminada, sem brilho e com a etiqueta ocupando boa parte da foto.
 
-## Acesso ao equipamento
-
-Na seção **2. Acesso ao equipamento**:
-
-- **Usuário — 192.168.0.1** e **Senha — 192.168.0.1** (índigo). As senhas da etiqueta são **alfanuméricas e o tamanho varia por modelo**: a do painel tem de 12 a 15 caracteres (ex.: `9877E7BA580F`, `89xRRKVK729ykwq`) e muitas vezes é igual ao CM MAC. Não há mais restrição de só números nem de tamanho fixo — o campo aceita letras e números e mostra a contagem de caracteres.
-- **Usuário da rede Wi-Fi** e **Senha da rede Wi-Fi** (verde). A senha do Wi-Fi também é **alfanumérica, de 8 a 12 caracteres** (ex.: `E7BA580F`, `Y8UEC48gwf`, `vHURGZAZTX`). Se a etiqueta não trouxer um usuário de Wi-Fi separado, o app usa o SSID 2.4 GHz como usuário.
-- **SSID 2.4 GHz** e **SSID 5 GHz** (azul). Ambos começam sempre com `CLARO_` ou `NET_` (ex.: `CLARO_2GXXXXXX`, `NET_5GXXXXXX`).
-
-Botões desta seção (lado a lado, mesmo tamanho):
+Botões da seção de Acesso (lado a lado, mesmo tamanho):
 
 - **Entrega (Reversa)** — registra dia e hora da entrega no registro de Reversa selecionado.
 - **↩ Desfazer** — volta a última alteração (salvar, excluir, entrega, duplicar ou importar).
@@ -86,9 +87,9 @@ Na seção de cadastro **não há botão Excluir** — a exclusão é feita na l
 
 ## Funções
 
-- **Ler código de barras pela câmera** — botão "📷 Ler código". Usa o recurso nativo do navegador (BarcodeDetector, disponível no Chrome para Android). Se o navegador não tiver esse recurso, ou a câmera não for autorizada, digite o código manualmente no campo 4.
+- **Código de barras digitado** — digite o código no campo 4; o tipo de equipamento é reconhecido automaticamente ao digitar, quando o padrão é identificado.
 - **Mira em + (novo na 1.4)** — ao abrir a câmera, um sinal de **+** vermelho aparece no centro da imagem, sobre uma área de mira destacada. **Só é lido o código de barras que estiver na mira**: o app verifica a posição do código detectado e só aceita aquele cujo centro estiver dentro da área central da mira (60% da largura × 38% da altura, centrada no +). Se houver outro código visível fora da mira, ele é ignorado e o app mostra "Codigo fora da mira: centralize o sinal + sobre o codigo de barras para ler." — basta centralizar o + no código desejado.
-- **Reconhecimento automático do tipo** — ao digitar ou ler o código, o app tenta identificar o equipamento e já seleciona o tipo:
+- **Reconhecimento automático do tipo** — ao digitar o código, o app tenta identificar o equipamento e já seleciona o tipo:
   - Começa com `8955` ou tem 19–20 dígitos (ICCID) → **Chip**
   - Contém `MESH` → **Mesh Wi-Fi**
   - Contém `GPON`/`ONT` ou começa com ALCL, HWTC, ZTEG → **ONT (GPON)**
@@ -113,7 +114,7 @@ Tema escuro com vermelho Claro, logo ao lado do título "Controle de Equipamento
 
 ## Rodapé e versões
 
-Rodapé fixo do app: "Criado por: Fernando Sato — Versão 1.6 — 06/12/2026 22:10"
+Rodapé fixo do app: "Criado por: Fernando Sato — Versão 1.8 — 06/12/2026 22:53"
 
 A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada.
 
@@ -130,3 +131,4 @@ A cada atualização, a versão sobe +0.1 e a data/hora do rodapé é atualizada
 - `index.html` — o app completo
 - `logo.png` — logo da Claro exibida no cabeçalho
 - `README.md` — este arquivo
+- Versão 1.8 — 06/12/2026 22:53 — campo fixo **Password** com `Claro_123456789` em primeiro lugar na seção Acesso ao equipamento.
